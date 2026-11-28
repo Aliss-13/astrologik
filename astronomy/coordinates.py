@@ -1,5 +1,7 @@
 import math
 
+# =============================================== CALCUL ASCENDANT, DESCENDANT ===============================================
+
 def get_ascendant_and_descendant(
     local_sidereal_angle: float,
     latitude: float,
@@ -37,6 +39,7 @@ def get_ascendant_and_descendant(
 
     return ascendant_ecliptic_longitude, descendant_ecliptic_longitude
 
+# =============================================== CALCUL IC et MC ===============================================
 
 def get_medium_coeli_and_imum_coeli(local_sidereal_angle, mean_obliquity):
 
@@ -53,6 +56,7 @@ def get_medium_coeli_and_imum_coeli(local_sidereal_angle, mean_obliquity):
 
     return medium_coeli, imum_coeli
 
+# =============================================== CALCUL DECLINAISON ===============================================
 
 def get_declination(ecliptic_longitude:float, mean_obliquity:float)->float:
     """
@@ -88,6 +92,7 @@ def get_declination(ecliptic_longitude:float, mean_obliquity:float)->float:
 
     return declination
 
+# =============================================== CALCUL pour la domification PLACIDUS ===============================================
 
 def get_right_ascension(ecliptic_longitude:float, mean_obliquity:float):
 
@@ -194,7 +199,7 @@ def get_diurnal_semi_arc(latitude: float, declination:float) -> float:
 # Dans ASTROLOGIK, nous devrons donc intercepter les valeurs hors domaine pour éviter que le calcul de Placidus ne fasse planter tout le programme.
 
 
-def get_nocturnal_semi_arc(latitude: float, declination: float, diurnal_semi_arc) -> float:
+def get_nocturnal_semi_arc(diurnal_semi_arc) -> float:
 
     """Calcule le semi-arc nocturne.
 
@@ -204,8 +209,7 @@ def get_nocturnal_semi_arc(latitude: float, declination: float, diurnal_semi_arc
     - Hₙ : semi-arc nocturne
 
     Args:
-        latitude (float): Latitude géographique en degrés.
-        declination (float): Déclinaison en degrés.
+        Semi-arc diurne (float) : en degrés , compris entre 0 et 180.
 
     Returns:
         float: Semi-arc nocturne en degrés, compris entre 0 et 180.
@@ -228,8 +232,52 @@ def get_nocturnal_semi_arc(latitude: float, declination: float, diurnal_semi_arc
     return nocturnal_semi_arc
 
 
+def get_hour_angle(local_sidereal_angle: float, right_ascension: float) -> float:
 
+    """Calcule l'angle horaire d'un point céleste.
 
+    H = θ - α
 
+    - H : angle horaire
+    - θ : angle sidéral local
+    - α : ascension droite
 
+    Args:
+        local_sidereal_angle (float): Angle sidéral local en radians.
+        right_ascension (float): Ascension droite en degrés.
 
+    Returns:
+        float: Angle horaire en degrés, dans l'intervalle [-180, 180[.
+        Permet de distinguer facilement les deux côtés du méridien lors du calcul des cuspides.
+
+    Notes:
+        L'angle horaire indique la position de l'astre par rapport au méridien.
+        Un angle négatif indique une position à l'est du méridien.
+        Un angle positif indique une position à l'ouest du méridien.
+        Un angle nul correspond à la culmination supérieure.
+        Un angle de -180° correspond à la culmination inférieure.
+    """
+
+    local_sidereal_angle_deg = math.degrees(local_sidereal_angle)
+
+    raw_hour_angle = local_sidereal_angle_deg - right_ascension
+
+    hour_angle_180 = (raw_hour_angle + 180) % 360
+
+    hour_angle = hour_angle_180 - 180
+
+    return hour_angle
+
+# angle % 360 : Cette opération ramène nos angles dans l'intervalle [0°, 360°[.
+# Mais désormais, nous voulons travailler dans l'intervalle [−180°, 180°[.
+# Pour y parvenir, nous allons procéder en trois étapes :
+# 1. Ajouter 180° à notre angle.
+# 2. Appliquer le modulo 360.
+# 3. Soustraire 180°.
+
+# Angle initial	     +180	        Modulo 360	     − 180
+# 30°	              210°	            210°	       30°
+# −30°	              150°	            150°	      −30°
+# −340°	             −160°	            200°	       20°
+# 340°	              520°	            160°	      −20°
+# 180°	              360°	            0°	          −180°
