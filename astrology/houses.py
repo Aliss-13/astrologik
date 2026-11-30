@@ -37,69 +37,119 @@ def get_porphyre_houses(ascendant, ic, descendant, mc):
 
 
 # ======================================================= PLACIDUS ============================================================
-def get_placidus_11th_cusp_residual(
+def get_placidus_nth_cusp_residual(
     ecliptic_longitude: float,
     local_sidereal_angle: float,
     latitude: float,
-    mean_obliquity: float
+    mean_obliquity: float,
+    semi_arc_factor: int
 ) -> float:
+    # Unités :
+    # - local_sidereal_angle : radians.
+    # - Longitudes, latitude et obliquité : degrés.
 
-    # Contrairement à Porphyre, Placidus ne divise pas directement la distance zodiacale entre le MC et l'ASC en trois parties égales.
-    # Il repose sur la division du temps de parcours apparent des points célestes.
-    # Pour un point situé sur la cuspide XI :
-    # - Il se trouve à l'est du méridien.
-    # - Il est au-dessus de l'horizon.
-    # - Il lui reste un tiers de son propre semi-arc diurne à parcourir avant sa culmination supérieure.
+# Contrairement à Porphyre, Placidus ne divise pas directement la distance zodiacale entre le MC et l'ASC en trois parties égales.
+# Il repose sur la division du temps de parcours apparent des points célestes.
+# Pour un point situé sur la cuspide XI :
+# - Il se trouve à l'est du méridien.
+# - Il est au-dessus de l'horizon.
+# - Il lui reste un tiers de son propre semi-arc diurne à parcourir avant sa culmination supérieure.
 
-    # L'équation de la cuspide XI : H = -H₀/3
-    #  - H : angle horaire
-    #  - H₀ : semi-arc diurne
+# L'équation de la cuspide XI : H = -H₀/3
+#  - H : angle horaire
+#  - H₀ : semi-arc diurne
 
-    # Résidu : f(λ) = H(λ) + H₀(λ)/3
+# Équation générale : H = -nH₀/3
+# Résidu : f(λ) = H(λ) + nH₀(λ)/3
+#
+# Coefficients du semi-arc diurne :
+# XI   : n =  1
+# XII  : n =  2
+# IX   : n = -1
+# VIII : n = -2
 
+    coefficients = (-2, -1, 1, 2)
+
+    if type(semi_arc_factor) is not int:
+        raise TypeError("Le facteur du semi-arc doit être un entier.")
+    
+    if semi_arc_factor not in coefficients:
+        raise ValueError("Le facteur du semi-arc doit être égal à -2, -1, 1 ou 2.")
+    
     right_ascension = get_right_ascension(ecliptic_longitude, mean_obliquity)
     declination = get_declination(ecliptic_longitude, mean_obliquity)
     diurnal_semi_arc = get_diurnal_semi_arc(latitude, declination)
     hour_angle = get_hour_angle(local_sidereal_angle, right_ascension)
 
-    placidus_11th_cusp_residual = hour_angle + diurnal_semi_arc/3
+    placidus_nth_cusp_residual = hour_angle + semi_arc_factor * diurnal_semi_arc/3
 
-    return placidus_11th_cusp_residual
+    return placidus_nth_cusp_residual
 
 
-def get_placidus_11th_cusp(ascendant: float, mc: float, local_sidereal_angle: float, latitude: float, 
-                           mean_obliquity: float, max_iterations: int = 100) -> float:
-
-    # La limite astronomique, qui sera à placer dans la future fonction get_placidus_houses
+def get_placidus_nth_cusp(
+    start: float, 
+    end: float, 
+    local_sidereal_angle: float, 
+    latitude: float, 
+    mean_obliquity: float, 
+    semi_arc_factor: int, 
+    max_iterations: int = 100
+    ) -> float:
+    # Unités :
+    # - local_sidereal_angle : radians.
+    # - latitude et obliquité : degrés.
+    
+    # Limite astronomique
     # Le système Placidus classique présente des problèmes au niveau des cercles polaires et au-delà, car certains points de l'écliptique ne 
     # se lèvent plus ou ne se couchent plus.
+    
     # La latitude critique se calcule ainsi : φ_critique = 90° - ε
     # Avec :
     # - φ : latitude géographique
     # - ε : obliquité de l'écliptique
+    #
+    # La valeur absolue de la latitude permet de prendre en compte les deux hémisphères.
+    #
+    # Cette vérification sera centralisée dans get_placidus_houses().
 
     if abs(latitude) >= (90 - mean_obliquity):
         raise ValueError("Le système Placidus n'est pas défini aux latitudes polaires.")
+    
+    # ======================== # Initialisation des bornes de l'intervalle de recherche à réduire :
+    # - MC → ASC pour les cuspides XI et XII.
+    # - DSC → MC pour les cuspides VIII et IX.
+    # Les bornes doivent correspondre au quadrant astronomique approprié.
+    
+    a = start
+    b = end
 
-    # m représente la longitude écliptique, c'est elle qu'on cherche pour que la formule Résidu : f(λ) = H(λ) + H₀(λ)/3 fasse 0
-    # fm est le résidu associé à cette longitude
+    # La dichotomie recherche la longitude écliptique λ pour laquelle le résidu suivant s'annule :
+    # f(λ) = H(λ) + nH₀(λ)/3
 
-    # ======================== # Initialisation des bornes de l'intervalle à réduire : entre le MC et l'ascendant
-    a = mc
-    b = ascendant
+    # Dans la fonction bisection :
+    # - m représente le milieu de l'intervalle [a, b], soit une longitude écliptique candidate.
+    # - fm représente le résidu associé à cette longitude.
+
+    # La dichotomie suppose que le résidu est continu sur l'intervalle.
+    # Un mauvais choix des bornes peut entraîner une convergence vers une discontinuité de l'angle horaire plutôt que vers une racine.
 
     # ======================== # Déroulement angulaire en cas de franchissement de 0°. Permet de conserver un intervalle croissant (a < b).
+    # Exemple : [300°, 30°] devient [-60°, 30°].
+
     if b < a:
         a -= 360
 
     def residual_calculator(ecliptic_longitude: float) -> float:
-        return get_placidus_11th_cusp_residual(ecliptic_longitude, local_sidereal_angle, latitude, mean_obliquity)
-    
+        # La closure capture les paramètres astronomiques et le coefficient du semi-arc afin de fournir à bisection une 
+        # fonction résiduelle ne dépendant que d'une seule variable : la longitude écliptique λ.
+        return get_placidus_nth_cusp_residual(ecliptic_longitude, local_sidereal_angle, latitude, mean_obliquity, semi_arc_factor)
     cusp_longitude = bisection(residual_calculator, a, b, max_iterations)
+    # Normalisation de la longitude obtenue dans l'intervalle [0°, 360°[.
     return cusp_longitude % 360
+    
+    
 
-
-# ==================== Placement des planètes dans les maisons indépendamment de la méthode de calcul ================
+# ==================== PLACEMENT DES PLANETES DANS LES MAISONS indépendamment de la méthode de calcul ================
 def get_planet_position_in_house(houses, longitudes):
 
     planets_in_houses = {}
@@ -144,7 +194,3 @@ def get_houses_longitudes(ascendant, ic, descendant, mc, choice=None):
         print("SIGNES ENTIERS : en construction")
 
     return houses_longitudes
-
-
-
-        
