@@ -58,7 +58,7 @@ def get_medium_coeli_and_imum_coeli(local_sidereal_angle, mean_obliquity):
 
 # =============================================== CALCUL DECLINAISON ===============================================
 
-def get_declination(ecliptic_longitude:float, mean_obliquity:float)->float:
+def get_declination(ecliptic_longitude: float, mean_obliquity: float) -> float:
     """
     Calcule la déclinaison d'un point situé sur l'écliptique.
 
@@ -94,7 +94,7 @@ def get_declination(ecliptic_longitude:float, mean_obliquity:float)->float:
 
 # =============================================== CALCUL pour la domification PLACIDUS ===============================================
 
-def get_right_ascension(ecliptic_longitude:float, mean_obliquity:float):
+def get_right_ascension(ecliptic_longitude: float, mean_obliquity: float):
 
     """Calcule l'ascension droite d'un point situé sur l'écliptique.
 
@@ -126,7 +126,7 @@ def get_right_ascension(ecliptic_longitude:float, mean_obliquity:float):
     return right_ascension
 
 
-def get_diurnal_semi_arc(latitude: float, declination:float) -> float:
+def get_diurnal_semi_arc(latitude: float, declination: float) -> float:
 
     """Calcule le semi-arc diurne.
 

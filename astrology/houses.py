@@ -1,4 +1,5 @@
 from astronomy.coordinates import get_hour_angle, get_diurnal_semi_arc, get_right_ascension, get_declination
+from numerical.solvers import bisection
 
 # ======================================================= MAISONS EGALES ============================================================
 def get_equal_houses(ascendant):
@@ -66,8 +67,8 @@ def get_placidus_11th_cusp_residual(
     return placidus_11th_cusp_residual
 
 
-def get_placidus_11th_cusp(ascendant : float, mc : float, local_sidereal_angle : float, latitude : float, 
-                           mean_obliquity : float, max_iterations : int=100) -> float:
+def get_placidus_11th_cusp(ascendant: float, mc: float, local_sidereal_angle: float, latitude: float, 
+                           mean_obliquity: float, max_iterations: int = 100) -> float:
 
     # La limite astronomique, qui sera à placer dans la future fonction get_placidus_houses
     # Le système Placidus classique présente des problèmes au niveau des cercles polaires et au-delà, car certains points de l'écliptique ne 
@@ -91,64 +92,11 @@ def get_placidus_11th_cusp(ascendant : float, mc : float, local_sidereal_angle :
     if b < a:
         a -= 360
 
-    # ======================== # Calcul des résidus du MC et de l'ascendant (bornes initiales)
-    fa = get_placidus_11th_cusp_residual(a, local_sidereal_angle, latitude, mean_obliquity)   # Résidu de la borne inférieure
-    # fm : résidu du milieu qui sera calculé dans la boucle
-    fb = get_placidus_11th_cusp_residual(b, local_sidereal_angle, latitude, mean_obliquity)   # Résidu de la borne supérieure
-
-    # ======================== # Vérification des conditions initiales :
-    # - Une des bornes est déjà une racine.
-    # - Les résidus ne présentent pas de changement de signe.
-    if fa == 0:
-        return a % 360
-    if fb == 0:
-        return b % 360
-    if fa * fb > 0:
-        raise ValueError ("L'intervalle initial n'encadre pas une racine.")
+    def residual_calculator(ecliptic_longitude: float) -> float:
+        return get_placidus_11th_cusp_residual(ecliptic_longitude, local_sidereal_angle, latitude, mean_obliquity)
     
-    # ======================== # Boucle qui va réduire progressivement l'intervalle
-    # Attention à la mise à jour des variables
-    # Pour notre prochaine itération, nous aurons besoin de deux informations :
-    # - La longitude de chaque borne (a et b).
-    # - Le résidu associé à chaque borne (fa et fb).
-    # Or, en écrivant b = m, nous modifions la longitude de la borne supérieure, mais son résidu fb correspond toujours à l'ancienne longitude !
-    # Il faut donc également mettre à jour ce résidu.
-
-    tolerance = 1e-6
-    iterations = 0
-
-    while b - a > tolerance and iterations < max_iterations:
-    # b - a : largeur de l'intervalle, m est le milieu de l'intervalle
-    # Tant que la largeur de l'intervalle dépasse la tolérance,
-    # calculer son milieu et le résidu correspondant.
-        iterations += 1
-        m = (a + b) / 2
-        fm = get_placidus_11th_cusp_residual(m, local_sidereal_angle, latitude, mean_obliquity)
-
-        # Le résidu est nul : la racine (longitude correspondant au résidu nul) est trouvée.
-        if fm == 0:
-            return m % 360
-
-        # Le changement de signe se situe entre a et m : déplacement de la borne supérieure.
-        elif fa * fm < 0:
-            b = m
-            fb = fm
-            
-        # Le changement de signe se situe entre m et b : déplacement de la borne inférieure.
-        else:
-            a = m
-            fa = fm
-
-    # Si la boucle n'a pas retourné d'intervalle assez précis
-    if b - a > tolerance:
-        raise RuntimeError("La dichotomie n'a pas convergé.")
-    
-    m = (a + b)/2
-    # À la sortie de la boucle, a et b possèdent bien leurs dernières valeurs.
-    # En revanche, m correspond encore au milieu calculé avant la dernière modification des bornes.
-    # m = (a + b)/2 permet de recalculer m avec les dernières valeurs de a et b.
-    return m % 360
-
+    cusp_longitude = bisection(residual_calculator, a, b, max_iterations)
+    return cusp_longitude % 360
 
 
 # ==================== Placement des planètes dans les maisons indépendamment de la méthode de calcul ================
