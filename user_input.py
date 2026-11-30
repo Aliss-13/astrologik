@@ -70,7 +70,7 @@ def get_house_domification_system():
     print(f"{DIM}Vous pouvez prendre Placidus par défaut si vous ne savez pas.{RESET}")
     
     while True:
-        print("[1] Placidus 🛠️")
+        print("[1] Placidus")
         print("[2] Maisons égales") 
         print("[3] Porphyre")
         print("[4] Signes entiers 🛠️")

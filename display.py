@@ -78,6 +78,21 @@ ASPECT_SYMBOLS = {
     "Opposition": "☍"
 }
 
+HOUSE_NUMBERS = {
+    1: "I",
+    2: "II",
+    3: "III",
+    4: "IV",
+    5: "V",
+    6: "VI",
+    7: "VII",
+    8: "VIII",
+    9: "IX",
+    10: "X",
+    11: "XI",
+    12: "XII"
+}
+
 def astro_logik_presentation():
 
     print()
@@ -92,7 +107,7 @@ def display_planet_positions(positions, start_time, start_time_utc):
     print("⌚ Heure saisie :", start_time)
     print("🌐 Heure UTC :", start_time_utc)
     print()
-    print(f"------------ Position des planètes ------------")
+    print("------------ Position des planètes ------------")
     print()
 
     for planet_name, planet_position in positions.items():
@@ -110,7 +125,7 @@ def display_planetary_aspects(aspects):
     sorted_aspects = sorted(aspects, key=lambda aspect: aspect["effective_orb"])
 
     print()
-    print(f"------------ Aspects planétaires -------------")
+    print("------------ Aspects planétaires -------------")
     print()
 
     for aspect_data in sorted_aspects:
@@ -139,8 +154,22 @@ def display_double_calculation_message():
     print()
 
 
-def display_house_in(name, house_number):
-    print (f"{name} en Maison {house_number}")
+def display_planets_in_houses(positions, planets_in_houses):
+
+    print()
+    print("------------ Maisons ------------")
+    print()
+
+    for planet_name, planet_position in positions.items():
+        if planet_position is not None:
+            house_number = planets_in_houses.get(planet_name, "Indéterminée")
+            zodiac_sign = get_zodiac_sign(planet_position)
+            zodiac_sign_degree = get_zodiac_sign_degree(planet_position)
+            name_color = PLANET_COLORS[planet_name]
+            zodiac_symbol = ZODIAC_SYMBOLS[zodiac_sign]
+            house_symbol = HOUSE_NUMBERS[house_number]
+            print (f"{name_color}{planet_name:<10}{RESET} {zodiac_sign:<12} {zodiac_symbol} " 
+                   f"{DIM}{zodiac_sign_degree:>10.2f}°{RESET} Maison {house_symbol}")
 
 
 def display_ascendant_and_descendant(ascendant, descendant):

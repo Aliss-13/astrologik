@@ -11,7 +11,7 @@ def get_equal_houses(ascendant):
         house_longitude = (ascendant + (house_number-1)*30) % 360
         houses_longitudes.append(house_longitude)
 
-    return houses_longitudes
+    return tuple(houses_longitudes)
 
 # ======================================================= PORPHYRE ============================================================
 def get_porphyre_houses(ascendant, ic, descendant, mc):
@@ -33,8 +33,7 @@ def get_porphyre_houses(ascendant, ic, descendant, mc):
             longitude = (start + i*step) %360
             houses_longitudes_porphyre.append(longitude)
 
-    return houses_longitudes_porphyre
-
+    return tuple(houses_longitudes_porphyre)
 
 # ======================================================= PLACIDUS ============================================================
 def get_placidus_nth_cusp_residual(
@@ -109,8 +108,6 @@ def get_placidus_nth_cusp(
     # - ε : obliquité de l'écliptique
     #
     # La valeur absolue de la latitude permet de prendre en compte les deux hémisphères.
-    #
-    # Cette vérification sera centralisée dans get_placidus_houses().
 
     if abs(latitude) >= (90 - mean_obliquity):
         raise ValueError("Le système Placidus n'est pas défini aux latitudes polaires.")
@@ -148,6 +145,43 @@ def get_placidus_nth_cusp(
     return cusp_longitude % 360
     
     
+def get_placidus_houses(
+        ascendant: float, 
+        ic: float, 
+        descendant: float, 
+        mc: float, 
+        local_sidereal_angle: float, 
+        latitude: float, 
+        mean_obliquity: float, 
+        max_iterations: int = 100
+        ) -> tuple[float, ...]:
+
+    viiith_cusp = get_placidus_nth_cusp(descendant, mc, local_sidereal_angle, latitude, mean_obliquity, -2, max_iterations) 
+    ixth_cusp = get_placidus_nth_cusp(descendant, mc, local_sidereal_angle, latitude, mean_obliquity, -1, max_iterations)
+    xith_cusp = get_placidus_nth_cusp(mc, ascendant, local_sidereal_angle, latitude, mean_obliquity, 1, max_iterations)
+    xiith_cusp = get_placidus_nth_cusp(mc, ascendant, local_sidereal_angle, latitude, mean_obliquity, 2, max_iterations)
+
+    vith_cusp = (xiith_cusp + 180) % 360
+    vth_cusp = (xith_cusp + 180) % 360
+    iiith_cusp = (ixth_cusp + 180) % 360
+    iith_cusp = (viiith_cusp + 180) % 360
+
+    houses_longitudes_placidus = (
+        ascendant, 
+        iith_cusp, 
+        iiith_cusp, 
+        ic, 
+        vth_cusp, 
+        vith_cusp, 
+        descendant,
+        viiith_cusp, 
+        ixth_cusp, 
+        mc, 
+        xith_cusp, 
+        xiith_cusp
+    )
+    
+    return houses_longitudes_placidus
 
 # ==================== PLACEMENT DES PLANETES DANS LES MAISONS indépendamment de la méthode de calcul ================
 def get_planet_position_in_house(houses, longitudes):
@@ -177,12 +211,29 @@ def get_planet_position_in_house(houses, longitudes):
     return planets_in_houses
 
 # ==================== Récupération des longitudes des maisons en fonction de la méthode de calcul choisie ================
-def get_houses_longitudes(ascendant, ic, descendant, mc, choice=None):
+def get_houses_longitudes(
+        ascendant, 
+        ic, 
+        descendant, 
+        mc, 
+        local_sidereal_angle, 
+        latitude, 
+        mean_obliquity,
+        max_iterations=100,
+        choice=None):
 
     houses_longitudes = None
 
     if choice == "1":
-        print("PLACIDUS : en construction")
+        houses_longitudes = get_placidus_houses(
+            ascendant, 
+            ic, 
+            descendant, 
+            mc, 
+            local_sidereal_angle, 
+            latitude, 
+            mean_obliquity,
+            max_iterations)
         
     elif choice == "2":
         houses_longitudes = get_equal_houses(ascendant)

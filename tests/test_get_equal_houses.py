@@ -20,6 +20,6 @@ def test_get_equal_houses(ascendant, i, expected):
 
 def test_houses_longitudes():
     houses_longitudes = get_equal_houses(350)
-    assert houses_longitudes == [350, 20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320]
+    assert houses_longitudes == (350, 20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320)
 
 

@@ -1,6 +1,6 @@
 from display import (astro_logik_presentation, display_planet_positions, display_planetary_aspects, display_available_cities, 
                      display_double_calculation_message, display_ascendant_and_descendant, display_sun_position,
-                     display_medium_coeli_and_imum_coeli, display_house_in)
+                     display_medium_coeli_and_imum_coeli, display_planets_in_houses)
 
 from user_input import get_date_and_time, get_city_data, get_city_name, ask_ambiguous_time, get_house_domification_system
 from dates_and_time import get_timezone, convert_to_utc, analyze_local_time
@@ -100,7 +100,6 @@ def main():
         # Récupération des données : position des planètes
         positions = get_all_planets_positions(start_time_utc_item)
 
-
         # Affichage : signe solaire
         display_sun_position(positions)
         
@@ -122,16 +121,6 @@ def main():
         # Affichage : Milieu du Ciel, Fond du Ciel
         display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli)
 
-        # Calcul : Maisons et positions des planètes dans les maisons
-        houses_longitudes = get_houses_longitudes(ascendant, imum_coeli, descendant, medium_coeli, domification_choice)
-                                                  
-        if houses_longitudes:
-            planets_in_houses = get_planet_position_in_house(houses_longitudes, positions)
-
-            # Affichage : position des planètes dans les maisons
-            for name, house_number in planets_in_houses.items():
-                display_house_in(name, house_number)
-
         # Affichage : position des planètes
         display_planet_positions(positions, start_time, start_time_utc_item)
 
@@ -141,9 +130,24 @@ def main():
         # Affichage : aspects des planètes
         display_planetary_aspects(aspects)
 
-        
+        # Calcul : Maisons et positions des planètes dans les maisons
+        houses_longitudes = get_houses_longitudes(
+        ascendant, 
+        imum_coeli, 
+        descendant, 
+        medium_coeli, 
+        local_sidereal_angle_radians, 
+        latitude, 
+        mean_obliquity,
+        max_iterations=100,
+        choice=domification_choice,
+        )
+                                                  
+        if houses_longitudes:
+            planets_in_houses = get_planet_position_in_house(houses_longitudes, positions)
 
-        
+            # Affichage : position des planètes dans les maisons
+            display_planets_in_houses(positions, planets_in_houses)
 
 if __name__ == "__main__":
     main()
