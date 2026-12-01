@@ -102,22 +102,10 @@ def astro_logik_presentation():
     print()
 
 
-def display_planet_positions(positions, start_time, start_time_utc):
+def display_start_time(start_time, start_time_utc):
     
     print("⌚ Heure saisie :", start_time)
     print("🌐 Heure UTC :", start_time_utc)
-    print()
-    print("------------ Position des planètes ------------")
-    print()
-
-    for planet_name, planet_position in positions.items():
-        if planet_position is not None:
-            zodiac_sign = get_zodiac_sign(planet_position)
-            zodiac_sign_degree = get_zodiac_sign_degree(planet_position)
-            zodiac_symbol = ZODIAC_SYMBOLS[zodiac_sign]
-            planet_symbol = PLANET_SYMBOLS[planet_name]
-            planet_color = PLANET_COLORS[planet_name]
-            print(f"{planet_color}{planet_symbol} {planet_name:<10}{RESET} {zodiac_sign:<12} {zodiac_symbol} {DIM}{zodiac_sign_degree:>6.2f}°{RESET}") # :.2f arrondit à 2 décimales
 
 
 def display_planetary_aspects(aspects):
@@ -154,22 +142,31 @@ def display_double_calculation_message():
     print()
 
 
-def display_planets_in_houses(positions, planets_in_houses):
-
+def display_planets_positions(positions, planets_in_houses=None):
     print()
-    print("------------ Maisons ------------")
+    print("------------ Position des planètes ------------")
     print()
-
     for planet_name, planet_position in positions.items():
+
         if planet_position is not None:
-            house_number = planets_in_houses.get(planet_name, "Indéterminée")
+            
             zodiac_sign = get_zodiac_sign(planet_position)
             zodiac_sign_degree = get_zodiac_sign_degree(planet_position)
             name_color = PLANET_COLORS[planet_name]
+            planet_symbol = PLANET_SYMBOLS[planet_name]
             zodiac_symbol = ZODIAC_SYMBOLS[zodiac_sign]
-            house_symbol = HOUSE_NUMBERS[house_number]
-            print (f"{name_color}{planet_name:<10}{RESET} {zodiac_sign:<12} {zodiac_symbol} " 
-                   f"{DIM}{zodiac_sign_degree:>10.2f}°{RESET} Maison {house_symbol}")
+
+            line = (f"{name_color}{planet_symbol} {planet_name:<10}{RESET} "
+            f"{zodiac_sign:<12} {zodiac_symbol} "
+            f"{DIM}{zodiac_sign_degree:>10.2f}°{RESET}")
+
+            if planets_in_houses is not None:
+                house_number = planets_in_houses.get(planet_name)
+                house_symbol = HOUSE_NUMBERS.get(house_number, "Indéterminée")
+
+                line = line + f" Maison {house_symbol}"
+
+            print(line)
 
 
 def display_ascendant_and_descendant(ascendant, descendant):

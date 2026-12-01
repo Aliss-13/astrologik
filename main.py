@@ -1,6 +1,6 @@
-from display import (astro_logik_presentation, display_planet_positions, display_planetary_aspects, display_available_cities, 
+from display import (astro_logik_presentation, display_start_time, display_planetary_aspects, display_available_cities, 
                      display_double_calculation_message, display_ascendant_and_descendant, display_sun_position,
-                     display_medium_coeli_and_imum_coeli, display_planets_in_houses)
+                     display_medium_coeli_and_imum_coeli, display_planets_positions)
 
 from user_input import get_date_and_time, get_city_data, get_city_name, ask_ambiguous_time, get_house_domification_system
 from dates_and_time import get_timezone, convert_to_utc, analyze_local_time
@@ -122,7 +122,7 @@ def main():
         display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli)
 
         # Affichage : position des planètes
-        display_planet_positions(positions, start_time, start_time_utc_item)
+        display_start_time(start_time, start_time_utc_item)
 
         # Calcul des aspects pour chaque "positions"
         aspects = get_planetary_aspects(positions, orb)
@@ -147,7 +147,7 @@ def main():
             planets_in_houses = get_planet_position_in_house(houses_longitudes, positions)
 
             # Affichage : position des planètes dans les maisons
-            display_planets_in_houses(positions, planets_in_houses)
+            display_planets_positions(positions, planets_in_houses)
 
 if __name__ == "__main__":
     main()
