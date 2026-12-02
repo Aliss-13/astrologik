@@ -1,5 +1,6 @@
 import swisseph as swe
 import json
+from pathlib import Path
 
 # python -m validation.generate_placidus_references
 
@@ -66,17 +67,27 @@ def generate_references():
 
 
 def save_references():
+    # Récupérer la racine du projet.
+    # Construire le chemin du fichier JSON.
+    # Générer les références astronomiques.
+    # Créer le dossier de destination si nécessaire.
+    # Ouvrir le fichier en écriture.
+    # Enregistrer les références avec json.dump().
+
+    project_root = Path(__file__).resolve().parent.parent
+    reference_path = project_root / "tests" / "fixtures" / "placidus_reference.json"
 
     references = generate_references()
 
-    with open("tests/fixtures/placidus_reference.json", "w", encoding="utf-8") as file:
+    reference_path.parent.mkdir(parents=True, exist_ok=True)
+    # - reference_path désigne notre fichier JSON.
+    # - .parent récupère le dossier fixtures.
+    # - .mkdir() crée ce dossier.
+    # - parents=True crée les éventuels dossiers intermédiaires manquants.
+    # - exist_ok=True permet de relancer le générateur sans erreur si le dossier existe déjà.
+
+    with open(reference_path, "w", encoding="utf-8") as file:
         json.dump(references, file, indent=4)
 
+        
 save_references()
-
-
-# with open("tests/fixtures/placidus_reference.json", "r", encoding="utf-8") as file:
-    # references = json.load(file)
-    # print(type(references))
-    # print(len(references))
-    # print(references[0])
