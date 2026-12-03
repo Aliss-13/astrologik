@@ -11,7 +11,8 @@ L'objectif est de développer progressivement une application capable de calcule
 
 > 🔧 **Statut : en développement**  
 > Version expérimentale, interface en ligne de commande (CLI).  
-> Système Placidus en cours d'implémentation.
+> Maisons égales, Porphyre et Placidus implémentés.  
+> Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
 
 ## ✨ Fonctionnalités actuelles
 
@@ -43,31 +44,61 @@ L'objectif est de développer progressivement une application capable de calcule
 - Calcul des distances angulaires entre deux positions sur le cercle zodiacal.
 - Identification des aspects planétaires selon leurs angles et les tolérances définies.
 - Calcul de l'ascendant (ASC), du descendant (DSC), du Milieu du Ciel (MC) et du Fond du Ciel (IC).
-- Calcul des cuspides selon les systèmes de maisons égales et de Porphyre.
+- Calcul des douze cuspides selon trois systèmes de domification.
 - Détermination de la maison occupée par chaque planète à partir de sa longitude écliptique.
 - Gestion du franchissement de 0° sur le cercle zodiacal.
+- Affichage des positions planétaires avec leur signe, leur degré zodiacal et leur maison lorsque celle-ci est calculée.
 
 ### 🧭 Systèmes de domification
 
 | Système | État |
 | --- | --- |
-| Maisons égales | Implémenté |
-| Porphyre | Implémenté |
-| Placidus | En développement : cuspide XI calculée et testée |
+| Maisons égales | Implémenté et testé |
+| Porphyre | Implémenté et testé |
+| Placidus | Implémenté ; cuspides comparées à Swiss Ephemeris |
 | Signes entiers | Prévu |
 
-### 🧮 Placidus : résolution numérique (en développement)
+### 🧮 Placidus : résolution numérique
 
-Le système Placidus repose sur la division temporelle des arcs diurnes et nocturnes. Le projet implémente progressivement ses calculs sans recourir à une bibliothèque astrologique pour déterminer les cuspides.
+Le système Placidus repose sur la division temporelle des arcs diurnes et nocturnes. ASTRO-LOGIK calcule ses cuspides sans recourir à une bibliothèque astrologique dans son moteur de calcul.
 
-- Construction d'une fonction résiduelle pour la cuspide XI à partir de l'angle horaire et du semi-arc diurne.
-- Recherche de la racine par dichotomie avec une tolérance angulaire de `1e-6` degré sur la largeur de l'intervalle.
+- Construction d'une fonction résiduelle générique à partir de l'angle horaire et du semi-arc diurne.
+- Résolution numérique des cuspides VIII, IX, XI et XII par dichotomie.
+- Déduction des cuspides opposées par symétrie à 180° et utilisation des quatre angles principaux.
+- Développement d'un solveur de dichotomie indépendant et réutilisable dans `numerical/solvers.py`.
+- Tolérance angulaire de `1e-6` degré sur la largeur de l'intervalle de recherche.
 - Déroulement des intervalles franchissant 0° et normalisation des résultats.
-- Gestion des racines exactes, des intervalles sans changement de signe et des échecs de convergence.
+- Gestion des racines exactes, des intervalles sans changement de signe, des valeurs non finies et des échecs de convergence.
 - Limitation configurable du nombre d'itérations.
 - Détection des latitudes polaires pour lesquelles le système classique n'est pas défini.
 
-La cuspide XI a fait l'objet de tests algorithmiques et d'un test de cohérence astronomique. Les autres cuspides et la comparaison indépendante avec des éphémérides de référence restent à réaliser.
+La dichotomie suppose une fonction continue sur l'intervalle de recherche et un encadrement approprié de la racine. La gestion de l'erreur liée aux latitudes polaires dans l'interface reste à finaliser.
+
+## 🔬 Validation numérique indépendante
+
+Les douze cuspides calculées par ASTRO-LOGIK ont été comparées à celles de Swiss Ephemeris, obtenues avec `swe.houses_armc()` et le système Placidus (`b'P'`).
+
+| Indicateur | Résultat |
+| --- | --- |
+| Moteur de référence | Swiss Ephemeris 2.10.03 |
+| Bibliothèque de validation | pyswisseph 2.10.3.2 |
+| Configurations distinctes | 26 |
+| Cuspides de référence | 312 |
+| Tolérance absolue de comparaison | 10⁻⁶ degré |
+| Tests de comparaison directe | 27/27 réussis |
+| Tests sur références JSON | 26/26 réussis |
+
+Les configurations couvrent les variations de latitude, d'angle sidéral local (ARMC) et d'obliquité, ainsi que des combinaisons de ces paramètres dans les deux hémisphères.
+
+La comparaison utilise la distance angulaire minimale pour tenir compte de la circularité des longitudes. Toutes les cuspides comparées respectent la tolérance définie sur les configurations étudiées.
+
+Les références sont générées et conservées dans un fichier JSON, permettant des tests de non-régression sans dépendance à Swiss Ephemeris dans l'environnement principal. Les chemins sont construits avec `pathlib` indépendamment du répertoire de travail courant.
+
+La validation externe dispose d'un environnement Python distinct. Les deux suites de tests sont séparées par la configuration de Pytest.
+
+Cette validation porte sur les cuspides et les configurations étudiées ; elle ne constitue ni une preuve universelle d'exactitude du moteur ni une validation scientifique des interprétations astrologiques.
+
+Voir la [documentation de validation](validation/README.md) pour la provenance des références, les commandes de reproduction et les limites rencontrées.
 
 ## 📸 Aperçu du programme
 
@@ -81,7 +112,11 @@ La cuspide XI a fait l'objet de tests algorithmiques et d'un test de cohérence 
 - **datetime** : manipulation des dates et des heures.
 - **zoneinfo / tzdata** : gestion des fuseaux horaires.
 - **math** : trigonométrie, calculs astronomiques et précision numérique.
-- **pytest** : tests unitaires automatisés.
+- **pathlib** : construction et manipulation des chemins de fichiers.
+- **json** : sérialisation et conservation des références numériques.
+- **venv** : isolation des environnements et des dépendances.
+- **pytest** : tests automatisés et tests de non-régression.
+- **Swiss Ephemeris / pyswisseph** : référence externe de validation uniquement.
 
 ## 📁 Architecture du projet
 
@@ -92,29 +127,43 @@ ASTROLOGIK/
 │   └── geography.py           # API Nominatim : géocodage
 │
 ├── astrology/
-│   ├── western.py             # Conversion des longitudes en signes tropicaux
-│   ├── geometry.py            # Distances angulaires et formation des paires
+│   ├── zodiac.py              # Conversion des longitudes en signes tropicaux
+│   ├── geometry.py            # Géométrie du cercle zodiacal
 │   ├── aspects.py             # Identification des aspects planétaires
-│   └── houses.py              # Domification, attribution des maisons et Placidus
+│   └── houses.py              # Domification et attribution des maisons
 │
 ├── astronomy/
 │   ├── coordinates.py         # Angles, coordonnées équatoriales, semi-arcs
 │   └── time_calculations.py   # Jours juliens, obliquité et calculs sidéraux
 │
-├── tests/                     # Tests automatisés avec pytest
-├── pictures/                  # Illustrations et captures d'écran
+├── numerical/
+│   └── solvers.py             # Solveur générique de dichotomie
 │
+├── tests/
+│   ├── fixtures/
+│   │   └── placidus_reference.json
+│   ├── test_placidus_reference.py
+│   └── ...                    # Autres tests automatisés
+│
+├── validation/
+│   ├── swiss_ephemeris_validation.py
+│   ├── test_swiss_ephemeris_validation.py
+│   ├── generate_placidus_references.py
+│   └── README.md              # Procédure de validation externe
+│
+├── pictures/                  # Illustrations et captures d'écran
 ├── dates_and_time.py          # Fuseaux horaires et conversions UTC
 ├── display.py                 # Affichage et couleurs du terminal
 ├── main.py                    # Orchestration du programme
-└── user_input.py              # Gestion des saisies utilisateur
+├── user_input.py              # Gestion des saisies utilisateur
+└── pytest.ini                 # Configuration des imports et de la collecte
 ```
 
 ## 🚀 Installation et utilisation
 
 Cloner le dépôt et se placer dans le dossier du projet.
 
-Créer et activer un environnement virtuel sous Windows :
+Créer et activer un environnement virtuel sous Windows (environnement principal testé avec Python 3.14.4) :
 
 ```powershell
 python -m venv .venv
@@ -137,19 +186,21 @@ Saisir une date au format `AAAA-MM-JJ HH:MM`, sélectionner un lieu et choisir u
 
 Le fuseau horaire est déterminé automatiquement à partir des coordonnées géographiques du lieu sélectionné. Le programme prend également en charge les heures ambiguës ou inexistantes lors des changements d'heure.
 
-Une connexion Internet est nécessaire pour interroger JPL Horizons et Nominatim.
+Une connexion Internet est nécessaire pour interroger JPL Horizons et Nominatim. Swiss Ephemeris n'est pas nécessaire pour utiliser le programme.
 
-## 🧪 Tests unitaires
+## 🧪 Tests automatisés
 
 Le projet utilise `pytest` pour vérifier les calculs astronomiques, géométriques, temporels et numériques.
 
-Lancer les tests :
+### Suite ordinaire
+
+Depuis la racine du projet, dans `.venv` :
 
 ```powershell
 python -m pytest -v
 ```
 
-**129 tests réussis sur 129 (28 novembre 2026).**
+**209 tests réussis sur 209 (2 décembre 2026, Python 3.14.4).**
 
 Les tests couvrent notamment :
 
@@ -162,21 +213,41 @@ Les tests couvrent notamment :
 - Le Milieu du Ciel et le Fond du Ciel.
 - Les systèmes de maisons égales et de Porphyre.
 - L'ascension droite, la déclinaison, les semi-arcs et l'angle horaire.
-- La fonction résiduelle et la résolution numérique de la cuspide XI de Placidus.
+- Le solveur générique de dichotomie et la fonction résiduelle de Placidus.
+- Le calcul des douze cuspides de Placidus et leur comparaison aux références JSON.
 - Les cas limites numériques, les erreurs d'arrondi, les latitudes polaires et les échecs de convergence.
 - La récupération des positions planétaires et la gestion des données manquantes.
 
-Les briques de calcul nécessaires à Placidus représentent à elles seules 49 tests réussis, dont 13 consacrés à la résolution de la cuspide XI.
+### Suite de validation externe
+
+Dans un environnement `.venv_validation` utilisant Python 3.11.9 et les dépendances de validation :
+
+```powershell
+python -m pytest validation/ -v
+```
+
+**27 tests réussis sur 27 (2 décembre 2026).**
+
+Les suites sont séparées grâce à `pytest.ini` :
+
+```ini
+[pytest]
+pythonpath = .
+testpaths = tests
+```
+
+La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que `validation/` peut être sélectionné explicitement. Les 26 tests sur références JSON sont déjà inclus dans les 209 tests ordinaires.
 
 ## 🔮 Évolutions envisagées
 
-- Finalisation du système Placidus et mutualisation de l'algorithme de dichotomie.
-- Validation indépendante des cuspides de Placidus avec des éphémérides de référence.
-- Implémentation du système des signes entiers.
-- Génération d'un thème astral complet.
-- Exploration de différents systèmes astrologiques.
-- Interprétations astrologiques.
-- Enregistrement et consultation des thèmes dans une base SQLite.
+- Compléter les tests de sélection des systèmes de domification et d'attribution des planètes aux maisons.
+- Renforcer les tests d'intégration des calculs et de l'interface.
+- Finaliser le traitement des latitudes polaires dans l'interface et l'affichage des douze cuspides.
+- Implémenter le système des signes entiers.
+- Générer un thème astral complet.
+- Explorer différents systèmes astrologiques.
+- Ajouter des interprétations astrologiques et des calculs de transits.
+- Enregistrer et consulter les thèmes dans une base SQLite.
 
 ## 📚 Objectifs pédagogiques
 
@@ -189,9 +260,13 @@ Ce projet me permet d'approfondir :
 - La trigonométrie sphérique et les conversions de coordonnées.
 - Les méthodes numériques de recherche de racines, notamment la dichotomie.
 - La précision des nombres flottants, les tolérances et la gestion des cas limites.
+- Les fonctions d'ordre supérieur et les fermetures (closures).
 - L'organisation modulaire d'une application Python et la conception de fonctions indépendantes, réutilisables et testables.
 - Les annotations de type et la documentation des fonctions.
+- La manipulation des chemins et la sérialisation des données JSON.
 - Les tests automatisés avec `pytest` : paramétrage, exceptions, simulations avec `monkeypatch` et tests de non-régression.
+- La validation numérique par comparaison à un moteur externe et la constitution de données de référence reproductibles.
+- L'isolation des dépendances et la configuration de suites de tests distinctes.
 - Le versionnement du code avec Git et GitHub.
 
 ---
