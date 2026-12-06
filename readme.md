@@ -98,7 +98,7 @@ La validation externe dispose d'un environnement Python distinct. Les deux suite
 
 Cette validation porte sur les cuspides et les configurations étudiées ; elle ne constitue ni une preuve universelle d'exactitude du moteur ni une validation scientifique des interprétations astrologiques.
 
-Voir la [documentation de validation](validation/README.md) pour la provenance des références, les commandes de reproduction et les limites rencontrées.
+Voir la [documentation de validation](validation/readme.md) pour la provenance des références, les commandes de reproduction et les limites rencontrées.
 
 ## 📸 Aperçu du programme
 
