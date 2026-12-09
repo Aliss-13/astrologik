@@ -17,9 +17,10 @@ from astronomy.coordinates import get_ascendant_and_descendant, get_medium_coeli
 
 from datetime import datetime
 
+from models import Location
 
 # Choix ville
-def city_choice():
+def city_choice() -> Location | None:
 
     city = get_city_name() # Saisie utilisateur ville recherchée
     if not city:
@@ -36,13 +37,20 @@ def city_choice():
     if not chosen_city:
         return
 
-    print(f"Ville choisie : {chosen_city['display_name']}")
+    location_name = chosen_city['display_name']
+
+    print(f"Ville choisie : {location_name}")
 
     latitude = float(chosen_city["lat"])
     longitude = float(chosen_city["lon"])
 
-    coordinates = latitude, longitude
-    return coordinates
+    location = Location(
+        location_name=location_name,
+        latitude=latitude,
+        longitude=longitude
+    )
+
+    return location
 
 
 def main():
@@ -58,19 +66,15 @@ def main():
 
 
     # Récupération ville avec info latitude, longitude
-    coordinates = city_choice()
-    if not coordinates:
+    location = city_choice()
+    if not location:
         return
-    
-    latitude, longitude = coordinates
-
 
     # Récupération fuseau horaire
-    timezone_name = get_timezone(latitude, longitude)
+    timezone_name = get_timezone(location.latitude, location.longitude)
     if not timezone_name:
         return
 
-    
     # Conversion utc
     time_status, date_first, date_second = analyze_local_time(start_time, timezone_name)
 
@@ -111,9 +115,9 @@ def main():
         julian_day = get_julian_day(date_utc.day, date_utc.month, date_utc.year, 
                                     date_utc.hour, date_utc.minute, date_utc.second)
         mean_obliquity = get_mean_obliquity(julian_day)
-        local_sidereal_time = get_local_sidereal_time(julian_day, longitude)
+        local_sidereal_time = get_local_sidereal_time(julian_day, location.longitude)
         local_sidereal_angle_radians = get_local_sidereal_angle_radians(local_sidereal_time)
-        ascendant, descendant = get_ascendant_and_descendant(local_sidereal_angle_radians, latitude, mean_obliquity)
+        ascendant, descendant = get_ascendant_and_descendant(local_sidereal_angle_radians, location.latitude, mean_obliquity)
 
         # Affichage : ascendant et descendant
         display_ascendant_and_descendant(ascendant, descendant)
@@ -139,7 +143,7 @@ def main():
             descendant, 
             medium_coeli, 
             local_sidereal_angle_radians, 
-            latitude, 
+            location.latitude, 
             mean_obliquity,
             max_iterations=100,
             choice=domification_choice,
