@@ -13,6 +13,11 @@ def get_equal_houses(ascendant):
 
     return tuple(houses_longitudes)
 
+# ======================================================= SIGNES ENTIERS ============================================================
+def get_whole_sign_houses(ascendant):
+    first_cusp = ascendant - (ascendant % 30)
+    return get_equal_houses(first_cusp)
+
 # ======================================================= PORPHYRE ============================================================
 def get_porphyre_houses(ascendant, ic, descendant, mc):
 
@@ -242,6 +247,6 @@ def get_houses_longitudes(
         houses_longitudes = get_porphyre_houses(ascendant, ic, descendant, mc)
 
     elif choice == "4":
-        print("SIGNES ENTIERS : en construction")
+        houses_longitudes = get_whole_sign_houses(ascendant)
 
     return houses_longitudes

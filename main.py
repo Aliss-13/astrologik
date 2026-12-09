@@ -100,6 +100,9 @@ def main():
         # Récupération des données : position des planètes
         positions = get_all_planets_positions(start_time_utc_item)
 
+        # Affichage : date et heure
+        display_start_time(start_time, start_time_utc_item)
+
         # Affichage : signe solaire
         display_sun_position(positions)
         
@@ -121,33 +124,39 @@ def main():
         # Affichage : Milieu du Ciel, Fond du Ciel
         display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli)
 
-        # Affichage : position des planètes
-        display_start_time(start_time, start_time_utc_item)
-
         # Calcul des aspects pour chaque "positions"
         aspects = get_planetary_aspects(positions, orb)
         
         # Affichage : aspects des planètes
         display_planetary_aspects(aspects)
 
-        # Calcul : Maisons et positions des planètes dans les maisons
-        houses_longitudes = get_houses_longitudes(
-        ascendant, 
-        imum_coeli, 
-        descendant, 
-        medium_coeli, 
-        local_sidereal_angle_radians, 
-        latitude, 
-        mean_obliquity,
-        max_iterations=100,
-        choice=domification_choice,
-        )
-                                                  
+        
+        try:
+            # Calcul : Maisons et positions des planètes dans les maisons
+            houses_longitudes = get_houses_longitudes(
+            ascendant, 
+            imum_coeli, 
+            descendant, 
+            medium_coeli, 
+            local_sidereal_angle_radians, 
+            latitude, 
+            mean_obliquity,
+            max_iterations=100,
+            choice=domification_choice,
+            )
+                                                    
+        except ValueError as error:
+            print(f"\n{error}")
+            houses_longitudes = None
+
+
+        planets_in_houses = None
+
         if houses_longitudes:
             planets_in_houses = get_planet_position_in_house(houses_longitudes, positions)
 
-            # Affichage : position des planètes dans les maisons
-            display_planets_positions(positions, planets_in_houses)
+        # Affichage : position des planètes dans les maisons
+        display_planets_positions(positions, planets_in_houses)
 
 if __name__ == "__main__":
     main()

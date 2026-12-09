@@ -73,7 +73,7 @@ def get_house_domification_system():
         print("[1] Placidus")
         print("[2] Maisons égales") 
         print("[3] Porphyre")
-        print("[4] Signes entiers 🛠️")
+        print("[4] Signes entiers")
     
         choice = input("> ")
         print()

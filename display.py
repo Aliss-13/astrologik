@@ -112,7 +112,6 @@ def display_planetary_aspects(aspects):
 
     sorted_aspects = sorted(aspects, key=lambda aspect: aspect["effective_orb"])
 
-    print()
     print("------------ Aspects planétaires -------------")
     print()
 

@@ -1,5 +1,11 @@
 # 🪐 ASTRO-LOGIK
 
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![NASA](https://img.shields.io/badge/API-NASA%20Horizons-0B3D91)
+![Pytest](https://img.shields.io/badge/Testing-Pytest-0A9EDC?logo=pytest)
+![CLI](https://img.shields.io/badge/Interface-CLI-purple)
+![Status](https://img.shields.io/badge/Status-In%20development-yellow)
+
 <p align="center"><strong>Des calculs astronomiques irréprochables au service d'interprétations parfaitement invérifiables.</strong></p>
 <p align="center">
   <img src="pictures/kermit astrology.jpg" width="350" alt="Illustration readme">
