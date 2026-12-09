@@ -15,10 +15,11 @@
 
 L'objectif est de développer progressivement une application capable de calculer les positions planétaires, les angles du thème natal et les maisons astrologiques dans différents systèmes de domification.
 
-> 🔧 **Statut : en développement**  
-> Version expérimentale, interface en ligne de commande (CLI).  
-> Maisons égales, Porphyre et Placidus implémentés.  
-> Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
+> 🔧 **Statut : en développement**
+> - Version expérimentale, interface en ligne de commande (CLI).
+> - Quatre systèmes de domification implémentés : maisons égales, Porphyre, Placidus et signes entiers.
+> - Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
+> - Gestion des limitations de Placidus aux latitudes polaires.
 
 ## ✨ Fonctionnalités actuelles
 
@@ -57,12 +58,11 @@ L'objectif est de développer progressivement une application capable de calcule
 
 ### 🧭 Systèmes de domification
 
-| Système | État |
-| --- | --- |
-| Maisons égales | Implémenté et testé |
-| Porphyre | Implémenté et testé |
-| Placidus | Implémenté ; cuspides comparées à Swiss Ephemeris |
-| Signes entiers | Prévu |
+- Calcul des douze cuspides selon quatre systèmes de domification.
+- Détermination de la maison occupée par chaque planète à partir de sa longitude écliptique.
+- Gestion du franchissement de 0° sur le cercle zodiacal.
+- Affichage des positions planétaires avec leur signe, leur degré zodiacal et leur maison lorsque celle-ci est calculée.
+- Poursuite de l'affichage du thème natal lorsque le système de domification sélectionné ne permet pas de calculer les maisons.
 
 ### 🧮 Placidus : résolution numérique
 
@@ -78,7 +78,9 @@ Le système Placidus repose sur la division temporelle des arcs diurnes et noctu
 - Limitation configurable du nombre d'itérations.
 - Détection des latitudes polaires pour lesquelles le système classique n'est pas défini.
 
-La dichotomie suppose une fonction continue sur l'intervalle de recherche et un encadrement approprié de la racine. La gestion de l'erreur liée aux latitudes polaires dans l'interface reste à finaliser.
+La dichotomie suppose une fonction continue sur l'intervalle de recherche et un encadrement approprié de la racine. 
+
+Lorsque le système Placidus n'est pas défini à la latitude sélectionnée, le programme informe l'utilisateur et poursuit l'affichage des données astronomiques et astrologiques disponibles, sans calculer les maisons.
 
 ## 🔬 Validation numérique indépendante
 
@@ -206,23 +208,46 @@ Depuis la racine du projet, dans `.venv` :
 python -m pytest -v
 ```
 
-**209 tests réussis sur 209 (2 décembre 2026, Python 3.14.4).**
+**226 tests réussis sur 226 (9 décembre 2026, Python 3.14.4).**
 
 Les tests couvrent notamment :
 
+#### 🕒 Dates et calculs temporels
+
 - Les conversions entre heures locales et UTC, les transitions horaires et les fuseaux internationaux.
-- Les calculs zodiacaux, les distances angulaires et les aspects planétaires.
 - Les fractions de journée, les jours juliens et les règles du calendrier grégorien.
 - Les temps sidéraux de Greenwich et local, avec comparaison à des références externes.
+
+#### 🔭 Astronomie et coordonnées
+
 - L'obliquité moyenne de l'écliptique.
+- L'ascension droite et la déclinaison.
+- Les semi-arcs diurne et nocturne et l'angle horaire.
+
+#### 📐 Géométrie astrologique
+
+- Les calculs zodiacaux et les distances angulaires.
+- Le calcul et l'affichage des aspects planétaires.
 - L'ascendant et le descendant, avec comparaison à une référence externe.
 - Le Milieu du Ciel et le Fond du Ciel.
-- Les systèmes de maisons égales et de Porphyre.
-- L'ascension droite, la déclinaison, les semi-arcs et l'angle horaire.
-- Le solveur générique de dichotomie et la fonction résiduelle de Placidus.
+
+#### 🧭 Domification
+
+- Les quatre systèmes de domification : maisons égales, Porphyre, Placidus et signes entiers.
+- La sélection et l'exécution des différents systèmes de domification.
+- L'attribution des planètes aux maisons astrologiques.
+
+#### 🧮 Résolution et validation numériques
+
+- Le solveur générique de dichotomie.
+- La fonction résiduelle de Placidus et la résolution numérique des cuspides.
 - Le calcul des douze cuspides de Placidus et leur comparaison aux références JSON.
 - Les cas limites numériques, les erreurs d'arrondi, les latitudes polaires et les échecs de convergence.
-- La récupération des positions planétaires et la gestion des données manquantes.
+
+#### 🌐 Acquisition des données
+
+- La récupération des positions planétaires via l'API NASA JPL Horizons.
+- La gestion des données manquantes.
 
 ### Suite de validation externe
 
@@ -246,13 +271,11 @@ La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que
 
 ## 🔮 Évolutions envisagées
 
-- Compléter les tests de sélection des systèmes de domification et d'attribution des planètes aux maisons.
 - Renforcer les tests d'intégration des calculs et de l'interface.
-- Finaliser le traitement des latitudes polaires dans l'interface et l'affichage des douze cuspides.
-- Implémenter le système des signes entiers.
-- Générer un thème astral complet.
+- Générer une représentation graphique du thème astral.
 - Explorer différents systèmes astrologiques.
-- Ajouter des interprétations astrologiques et des calculs de transits.
+- Ajouter des interprétations astrologiques.
+- Implémenter les calculs de transits planétaires.
 - Enregistrer et consulter les thèmes dans une base SQLite.
 
 ## 📚 Objectifs pédagogiques
