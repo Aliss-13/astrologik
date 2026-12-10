@@ -17,7 +17,7 @@ from astronomy.coordinates import get_ascendant_and_descendant, get_medium_coeli
 
 from datetime import datetime
 
-from models import Location
+from models import Location, ChartParameters
 
 # Choix ville
 def city_choice() -> Location | None:
@@ -97,27 +97,34 @@ def main():
     # Choix du système de domification
     domification_choice = get_house_domification_system()
 
-    orb = 5
-
     for start_time_utc_item in start_times_utc:
 
+        chart_parameters = ChartParameters(
+            start_time=start_time,
+            start_time_utc=start_time_utc_item,
+            location=location,
+            timezone_name=timezone_name,
+            domification_choice=domification_choice,
+            orb=5.0
+            )
+
         # Récupération des données : position des planètes
-        positions = get_all_planets_positions(start_time_utc_item)
+        positions = get_all_planets_positions(chart_parameters.start_time_utc)
 
         # Affichage : date et heure
-        display_start_time(start_time, start_time_utc_item)
+        display_start_time(chart_parameters.start_time, chart_parameters.start_time_utc)
 
         # Affichage : signe solaire
         display_sun_position(positions)
         
         # Calcul de l'ascendant et du descendant
-        date_utc = datetime.strptime(start_time_utc_item, "%Y-%m-%d %H:%M")
+        date_utc = datetime.strptime(chart_parameters.start_time_utc, "%Y-%m-%d %H:%M")
         julian_day = get_julian_day(date_utc.day, date_utc.month, date_utc.year, 
                                     date_utc.hour, date_utc.minute, date_utc.second)
         mean_obliquity = get_mean_obliquity(julian_day)
-        local_sidereal_time = get_local_sidereal_time(julian_day, location.longitude)
+        local_sidereal_time = get_local_sidereal_time(julian_day, chart_parameters.location.longitude)
         local_sidereal_angle_radians = get_local_sidereal_angle_radians(local_sidereal_time)
-        ascendant, descendant = get_ascendant_and_descendant(local_sidereal_angle_radians, location.latitude, mean_obliquity)
+        ascendant, descendant = get_ascendant_and_descendant(local_sidereal_angle_radians, chart_parameters.location.latitude, mean_obliquity)
 
         # Affichage : ascendant et descendant
         display_ascendant_and_descendant(ascendant, descendant)
@@ -129,7 +136,7 @@ def main():
         display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli)
 
         # Calcul des aspects pour chaque "positions"
-        aspects = get_planetary_aspects(positions, orb)
+        aspects = get_planetary_aspects(positions, chart_parameters.orb)
         
         # Affichage : aspects des planètes
         display_planetary_aspects(aspects)
@@ -143,10 +150,10 @@ def main():
             descendant, 
             medium_coeli, 
             local_sidereal_angle_radians, 
-            location.latitude, 
+            chart_parameters.location.latitude, 
             mean_obliquity,
             max_iterations=100,
-            choice=domification_choice,
+            choice=chart_parameters.domification_choice,
             )
                                                     
         except ValueError as error:
