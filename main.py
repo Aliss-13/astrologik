@@ -1,6 +1,4 @@
-from display import (astro_logik_presentation, display_start_time, display_planetary_aspects, display_available_cities, 
-                     display_double_calculation_message, display_ascendant_and_descendant, display_sun_position,
-                     display_medium_coeli_and_imum_coeli, display_planets_positions)
+from display import (astro_logik_presentation, display_natal_chart, display_available_cities, display_double_calculation_message)
 
 from user_input import get_date_and_time, get_city_data, get_city_name, ask_ambiguous_time, get_house_domification_system
 from dates_and_time import get_timezone, convert_to_utc, analyze_local_time
@@ -102,27 +100,7 @@ def main():
         
         natal_chart = calculate_natal_chart(chart_parameters)
         
-
-        # Affichage : date et heure
-        display_start_time(chart_parameters.start_time, chart_parameters.start_time_utc)
-
-        # Affichage : signe solaire
-        display_sun_position(natal_chart.positions)
-        
-        # Affichage : ascendant et descendant
-        display_ascendant_and_descendant(natal_chart.ascendant, natal_chart.descendant)
-
-        # Affichage : Milieu du Ciel, Fond du Ciel
-        display_medium_coeli_and_imum_coeli(natal_chart.medium_coeli, natal_chart.imum_coeli)
-        
-        # Affichage : aspects des planètes
-        display_planetary_aspects(natal_chart.aspects)
-
-        if natal_chart.houses_error is not None:
-            print(natal_chart.houses_error)
-
-        # Affichage : position des planètes dans les maisons
-        display_planets_positions(natal_chart.positions, natal_chart.planets_in_houses)
+        display_natal_chart(natal_chart)
 
 if __name__ == "__main__":
     main()
