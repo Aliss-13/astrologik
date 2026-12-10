@@ -115,7 +115,7 @@ def get_placidus_nth_cusp(
     # La valeur absolue de la latitude permet de prendre en compte les deux hémisphères.
 
     if abs(latitude) >= (90 - mean_obliquity):
-        raise ValueError("Le système Placidus n'est pas défini aux latitudes polaires.")
+        raise ValueError("\nLe système Placidus n'est pas défini aux latitudes polaires.")
     
     # ======================== # Initialisation des bornes de l'intervalle de recherche à réduire :
     # - MC → ASC pour les cuspides XI et XII.

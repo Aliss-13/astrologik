@@ -5,19 +5,11 @@ from display import (astro_logik_presentation, display_start_time, display_plane
 from user_input import get_date_and_time, get_city_data, get_city_name, ask_ambiguous_time, get_house_domification_system
 from dates_and_time import get_timezone, convert_to_utc, analyze_local_time
 
-from api.astronomy import get_all_planets_positions
 from api.geography import search_cities
 
-from astrology.aspects import get_planetary_aspects
-from astrology.houses import get_houses_longitudes, get_planet_position_in_house
-
-from astronomy.time_calculations import (get_julian_day, get_mean_obliquity, get_local_sidereal_time, 
-                                         get_local_sidereal_angle_radians)
-from astronomy.coordinates import get_ascendant_and_descendant, get_medium_coeli_and_imum_coeli
-
-from datetime import datetime
-
 from models import Location, ChartParameters
+
+from astrology.natal_chart import calculate_natal_chart
 
 # Choix ville
 def city_choice() -> Location | None:
@@ -107,67 +99,30 @@ def main():
             domification_choice=domification_choice,
             orb=5.0
             )
-
-        # Récupération des données : position des planètes
-        positions = get_all_planets_positions(chart_parameters.start_time_utc)
+        
+        natal_chart = calculate_natal_chart(chart_parameters)
+        
 
         # Affichage : date et heure
         display_start_time(chart_parameters.start_time, chart_parameters.start_time_utc)
 
         # Affichage : signe solaire
-        display_sun_position(positions)
+        display_sun_position(natal_chart.positions)
         
-        # Calcul de l'ascendant et du descendant
-        date_utc = datetime.strptime(chart_parameters.start_time_utc, "%Y-%m-%d %H:%M")
-        julian_day = get_julian_day(date_utc.day, date_utc.month, date_utc.year, 
-                                    date_utc.hour, date_utc.minute, date_utc.second)
-        mean_obliquity = get_mean_obliquity(julian_day)
-        local_sidereal_time = get_local_sidereal_time(julian_day, chart_parameters.location.longitude)
-        local_sidereal_angle_radians = get_local_sidereal_angle_radians(local_sidereal_time)
-        ascendant, descendant = get_ascendant_and_descendant(local_sidereal_angle_radians, chart_parameters.location.latitude, mean_obliquity)
-
         # Affichage : ascendant et descendant
-        display_ascendant_and_descendant(ascendant, descendant)
-
-        # Calcul : Milieu du Ciel, Fond du Ciel
-        medium_coeli, imum_coeli = get_medium_coeli_and_imum_coeli(local_sidereal_angle_radians, mean_obliquity)
+        display_ascendant_and_descendant(natal_chart.ascendant, natal_chart.descendant)
 
         # Affichage : Milieu du Ciel, Fond du Ciel
-        display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli)
-
-        # Calcul des aspects pour chaque "positions"
-        aspects = get_planetary_aspects(positions, chart_parameters.orb)
+        display_medium_coeli_and_imum_coeli(natal_chart.medium_coeli, natal_chart.imum_coeli)
         
         # Affichage : aspects des planètes
-        display_planetary_aspects(aspects)
+        display_planetary_aspects(natal_chart.aspects)
 
-        
-        try:
-            # Calcul : Maisons et positions des planètes dans les maisons
-            houses_longitudes = get_houses_longitudes(
-            ascendant, 
-            imum_coeli, 
-            descendant, 
-            medium_coeli, 
-            local_sidereal_angle_radians, 
-            chart_parameters.location.latitude, 
-            mean_obliquity,
-            max_iterations=100,
-            choice=chart_parameters.domification_choice,
-            )
-                                                    
-        except ValueError as error:
-            print(f"\n{error}")
-            houses_longitudes = None
-
-
-        planets_in_houses = None
-
-        if houses_longitudes:
-            planets_in_houses = get_planet_position_in_house(houses_longitudes, positions)
+        if natal_chart.houses_error is not None:
+            print(natal_chart.houses_error)
 
         # Affichage : position des planètes dans les maisons
-        display_planets_positions(positions, planets_in_houses)
+        display_planets_positions(natal_chart.positions, natal_chart.planets_in_houses)
 
 if __name__ == "__main__":
     main()
