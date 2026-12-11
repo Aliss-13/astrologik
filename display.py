@@ -130,7 +130,7 @@ def astro_logik_presentation():
 
 
 def display_start_time(start_time, start_time_utc):
-    
+    print()
     print("⌚ Heure saisie :", start_time)
     print("🌐 Heure UTC :", start_time_utc)
 
