@@ -1,13 +1,19 @@
 from display import DIM, RESET, YELLOW
+from datetime import datetime
 
 
-def get_date_and_time():
+def get_date_and_time()-> str | None:
 
     while True:
 
         try:
-            start_time = input("Entrez une date et une heure (AAAA-MM-JJ HH:MM) : ")
-            return start_time
+            start_time = input("Entrez une date et une heure (AAAA-MM-JJ HH:MM) : ").strip()
+
+            if start_time == "":
+                return
+            parsed_time = datetime.strptime(start_time, "%Y-%m-%d %H:%M")
+            start_time_verified = parsed_time.strftime("%Y-%m-%d %H:%M")
+            return start_time_verified
 
         except ValueError:
             print("Saisie invalide.")

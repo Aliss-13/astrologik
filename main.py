@@ -102,5 +102,7 @@ def main():
         
         display_natal_chart(natal_chart)
 
+
 if __name__ == "__main__":
     main()
+    input("\nAppuyez sur Entrée pour quitter...")

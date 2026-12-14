@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .venv/
 .venv_validation/
+.venv_build/
 
 # Outils
 .vscode/
@@ -10,6 +11,11 @@ __pycache__/
 
 # Bases de données locales
 *.db
+
+# PyInstaller
+/build/
+/dist/
+*.spec
 
 # Espace de travail personnel
 personal_notes/

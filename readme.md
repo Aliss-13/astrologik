@@ -19,9 +19,7 @@ L'objectif est de développer progressivement une application capable de calcule
 > - Version expérimentale, interface en ligne de commande (CLI).
 > - Quatre systèmes de domification implémentés : maisons égales, Porphyre, Placidus et signes entiers.
 > - Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
-> - Gestion des limitations de Placidus aux latitudes polaires et des singularités géométriques de l’ascendant.
-> - Architecture structurée autour du thème natal et séparation des calculs et de l’affichage.
-> - 274 tests automatisés réussis, dont six scénarios d’intégration.
+> - 279 tests automatisés réussis, dont six scénarios d’intégration.
 
 ## ✨ Fonctionnalités actuelles
 
@@ -34,7 +32,8 @@ L'objectif est de développer progressivement une application capable de calcule
 
 ### 🕒 Dates et calculs temporels
 
-- Saisie et validation des dates et heures.
+- Validation et normalisation des dates et heures saisies.
+- Gestion des saisies invalides et possibilité d'annuler la saisie.
 - Détermination du fuseau horaire à partir des coordonnées géographiques et conversion de l'heure locale en UTC.
 - Détection et traitement des heures ambiguës ou inexistantes lors des changements d'heure.
 - Calcul des fractions de journée et des jours juliens.
@@ -236,7 +235,7 @@ Exécuter la suite de tests :
 python -m pytest -v
 ```
 
-**274 tests réussis sur 274 (14 décembre 2026, Python 3.14.4).**
+**279 tests réussis sur 279 (14 décembre 2026, Python 3.14.4).**
 
 L'installation des dépendances et l'exécution de la suite ordinaire ont également été vérifiées dans un environnement virtuel vierge, ainsi que le fonctionnement de l'application avec les API réelles.
 
