@@ -21,14 +21,15 @@ class ChartParameters:
 class NatalChart:
     chart_parameters: ChartParameters	
     positions: dict[str, float]	
-    ascendant: float	
-    descendant: float	
+    ascendant: float | None	
+    descendant: float | None	
     medium_coeli: float	
     imum_coeli: float	
     aspects: list[dict[str, str | float]]
     houses_longitudes: tuple[float, ...] | None
     planets_in_houses: dict[str, int] | None
     houses_error: str | None
+    ascendant_error: str | None
     
 
 # Trois décisions de conception :

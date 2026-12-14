@@ -12,6 +12,14 @@ def get_ascendant_and_descendant(
     Calcule les longitudes écliptiques de l'Ascendant (ASC)
     et du Descendant (DSC).
 
+    x = - (sin θ * cos ε + tan φ * sin ε)
+    \ny = cos θ
+    \nASC = atan2(y, x)
+
+    - ε : obliquité de l'écliptique (mean_obliquity)
+    - θ : angle sidéral local (local_sidereal_angle)
+    - φ : latitude géographique (latitude)
+
     Args:
         local_sidereal_angle (float): Angle sidéral local en radians.
         latitude (float): Latitude géographique en degrés.
@@ -21,20 +29,106 @@ def get_ascendant_and_descendant(
         tuple[float, float]: Longitudes écliptiques de l'Ascendant
             et du Descendant en degrés, dans cet ordre.
 
+    Raises:
+        ValueError: 
+            - Latitude hors du domaine géographique autorisé.
+            - Latitude correspondant à un pôle géographique.
+            - Coïncidence exacte ou numérique des plans de l'écliptique et de l'horizon.
+            - Impossibilité de distinguer les intersections orientale et occidentale.
+
     Notes:
-        - Les calculs trigonométriques sont effectués en radians.
-        - Le Descendant est situé à 180° de l'Ascendant.
-        - Les longitudes retournées sont normalisées dans [0°, 360°[.
+        Les calculs trigonométriques sont effectués en radians.
+        Le Descendant est situé à 180° de l'Ascendant.
+        Les longitudes retournées sont normalisées dans [0°, 360°[.
+        L'Ascendant correspond à l'intersection de l'écliptique avec l'horizon oriental.
+        Le Descendant correspond à l'intersection de l'écliptique avec l'horizon occidental.
     """
 
+    if latitude < -90 or latitude > 90:
+        raise ValueError(
+            "La latitude est hors du domaine géographique autorisé."
+        )
+
+    if abs(latitude) == 90:
+        raise ValueError(
+            "Une latitude de valeur absolue 90° ne permet pas de définir un ascendant."
+        )
+    
     latitude_rad = math.radians(latitude)
     obliquity_rad = math.radians(mean_obliquity)
 
     x = -(math.sin(local_sidereal_angle) * math.cos(obliquity_rad) + math.tan(latitude_rad) * math.sin(obliquity_rad))
 
     y = math.cos(local_sidereal_angle)
-  
+
+
+    # RÉCAPITULATIF
+    # Nous avons désormais trois mécanismes de protection :
+    # 
+    # Situation	                                                Comportement
+    # x et y proches de zéro	                                Exception : singularité géométrique
+    # Angle horaire proche de 0° ou ±180°	                    Exception : distinction est/ouest impossible
+    # Angle horaire strictement positif, hors cas limites	    Correction de la longitude de 180°
+    # Angle horaire strictement négatif, hors cas limites	    Conservation de la longitude
+
+
+    # SINGULARITÉ GÉOMÉTRIQUE
+    
+    # Lorsque x et y sont simultanément nuls, les plans de l'écliptique et de l'horizon coïncident.
+    # Il n'existe alors plus de couple unique de points d'intersection permettant de déterminer l'ASC et le DSC.
+
+    # Cette vérification doit précéder atan2(), car Python retourne une valeur même lorsque la direction du vecteur (0, 0) 
+    # est mathématiquement indéterminée.
+
+    if math.isclose(y, 0, rel_tol=0.0, abs_tol=1e-9) and math.isclose(x, 0, rel_tol=0.0, abs_tol=1e-9):
+        raise ValueError("Les plans de l'écliptique et de l'horizon coïncident "
+        "ou sont numériquement indiscernables. "
+        "Impossible de déterminer l'ascendant et le descendant.")
+    
     ascendant_ecliptic_longitude = math.degrees(math.atan2(y, x)) % 360
+
+    right_ascension = get_right_ascension(ascendant_ecliptic_longitude, mean_obliquity)
+    hour_angle = get_hour_angle(local_sidereal_angle, right_ascension)
+
+
+    # DISTINCTION EST/OUEST IMPOSSIBLE
+
+    # Lorsque l'angle horaire vaut 0° ou ±180°, le point se trouve sur le méridien local.
+    # Il n'appartient ni au côté oriental ni au côté occidental.
+    #
+    # Pour un point situé sur l'horizon, cette situation correspond à un cas de tangence du mouvement diurne
+    # avec l'horizon, hors singularité des pôles géographiques.
+    #
+    # Il est donc impossible de distinguer l'ASC du DSC selon le critère du lever et du coucher.
+
+    if (
+        math.isclose(hour_angle, 0, rel_tol=0.0, abs_tol=1e-9) 
+        or math.isclose(abs(hour_angle), 180, rel_tol=0.0, abs_tol=1e-9)
+        ):
+            raise ValueError(
+                "Impossible de distinguer l'ascendant du descendant : "
+                "les points d'intersection avec l'horizon sont situés sur le méridien local."
+            )
+    
+    # INVERSION EST/OUEST
+
+    # L'ascendant est défini comme le point de l'écliptique qui se lève à l'horizon oriental.
+
+    # La formule utilisant atan2() fournit un candidat, mais ne garantit pas qu'il s'agit du point oriental.
+
+    # Les deux intersections sont diamétralement opposées et leurs hauteurs sont nulles, aux erreurs numériques près.
+
+    # Nous calculons l'ascension droite du candidat, puis son angle horaire pour identifier sa position :
+    # - Angle horaire négatif : côté oriental (ASC).
+    # - Angle horaire positif : côté occidental (DSC).
+    #
+    # Les cas limites sur le méridien ont été exclus auparavant.
+    #
+    # Si le candidat appartient au côté occidental, une rotation de 180° permet d'obtenir l'ascendant.
+
+    if hour_angle > 0:
+        ascendant_ecliptic_longitude = (ascendant_ecliptic_longitude + 180) % 360
+
     descendant_ecliptic_longitude = (ascendant_ecliptic_longitude + 180) % 360
 
     return ascendant_ecliptic_longitude, descendant_ecliptic_longitude
@@ -94,7 +188,7 @@ def get_declination(ecliptic_longitude: float, mean_obliquity: float) -> float:
 
 # =============================================== CALCUL pour la domification PLACIDUS ===============================================
 
-def get_right_ascension(ecliptic_longitude: float, mean_obliquity: float):
+def get_right_ascension(ecliptic_longitude: float, mean_obliquity: float) -> float:
 
     """Calcule l'ascension droite d'un point situé sur l'écliptique.
 
@@ -281,3 +375,35 @@ def get_hour_angle(local_sidereal_angle: float, right_ascension: float) -> float
 # −340°	             −160°	            200°	       20°
 # 340°	              520°	            160°	      −20°
 # 180°	              360°	            0°	          −180°
+
+
+def get_altitude(
+    latitude: float,
+    declination: float,
+    hour_angle: float
+) -> float:
+
+# Formule : h = arcsin(sinφ * sinδ + cosφ * cosδ * cosH)
+
+# Symbole	 Signification	            Variable Python
+# h          hauteur                    altitude
+# φ          latitude géographique      latitude
+# δ          déclinaison                declination
+# H          angle horaire              hour_angle
+
+    hour_angle_radians = math.radians(hour_angle)
+    declination_radians = math.radians(declination)
+    latitude_radians = math.radians(latitude)
+
+    sin_altitude = (
+        math.sin(latitude_radians) * math.sin(declination_radians)
+        + math.cos(latitude_radians) * math.cos(declination_radians)
+        * math.cos(hour_angle_radians)
+    )
+
+    # Corrige les éventuels dépassements de l'intervalle [-1, 1] dus aux imprécisions des calculs en virgule flottante.
+    sin_altitude = min(1.0, max(-1.0, sin_altitude))
+
+    altitude_rad = math.asin(sin_altitude)
+    altitude = math.degrees(altitude_rad)
+    return altitude

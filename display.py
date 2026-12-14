@@ -104,8 +104,14 @@ def display_natal_chart(natal_chart: NatalChart) -> None:
     display_sun_position(natal_chart.positions)
 
     # Affichage : ascendant et descendant
-    display_ascendant_and_descendant(natal_chart.ascendant, natal_chart.descendant)
-
+    if natal_chart.ascendant is not None and natal_chart.descendant is not None:
+        display_ascendant_and_descendant(
+            natal_chart.ascendant,
+            natal_chart.descendant
+        )
+    elif natal_chart.ascendant_error is not None:
+        print(f"\n{natal_chart.ascendant_error}")
+    
     # Affichage : Milieu du Ciel, Fond du Ciel
     display_medium_coeli_and_imum_coeli(natal_chart.medium_coeli, natal_chart.imum_coeli)
 
@@ -113,7 +119,7 @@ def display_natal_chart(natal_chart: NatalChart) -> None:
     display_planetary_aspects(natal_chart.aspects)
 
     if natal_chart.houses_error is not None:
-        print(natal_chart.houses_error)
+        print(f"\n{natal_chart.houses_error}")
 
     # Affichage : position des planètes dans les maisons
     display_planets_positions(natal_chart.positions, natal_chart.planets_in_houses)

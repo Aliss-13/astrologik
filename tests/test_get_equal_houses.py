@@ -18,8 +18,16 @@ def test_get_equal_houses(ascendant, i, expected):
     assert houses_longitudes[i] == expected
 
 
-def test_houses_longitudes():
-    houses_longitudes = get_equal_houses(350)
-    assert houses_longitudes == (350, 20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320)
+@pytest.mark.parametrize(
+    "ascendant, expected",
+    [
+        (350, (350, 20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320)),
+        (306.491696, (306.491696, 336.491696, 6.491696, 36.491696, 66.491696, 96.491696, 126.491696, 156.491696, 186.491696, 216.491696, 246.491696, 276.491696))
+    ]
+)
+
+def test_houses_longitudes(ascendant, expected):
+    houses_longitudes = get_equal_houses(ascendant)
+    assert houses_longitudes == pytest.approx(expected)
 
 

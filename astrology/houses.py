@@ -1,5 +1,6 @@
 from astronomy.coordinates import get_hour_angle, get_diurnal_semi_arc, get_right_ascension, get_declination
 from numerical.solvers import bisection
+import math
 
 # ======================================================= MAISONS EGALES ============================================================
 def get_equal_houses(ascendant):
@@ -29,16 +30,34 @@ def get_porphyre_houses(ascendant, ic, descendant, mc):
     ]
 
     houses_longitudes_porphyre = []
+    
+    arcs = []
 
     for start, end in quadrants:
         arc = (end - start) % 360
+        arcs.append(arc)
+
+    # arcs = [(end - start) % 360 for start, end in quadrants]
+
+    total_arcs = sum(arcs)
+
+    if not math.isclose(total_arcs, 360, rel_tol=0.0, abs_tol=1e-9):
+        raise ValueError("Les arcs ne sont pas valides : calcul des longitudes des maisons impossible.")
+
+    for arc in arcs:
+        if math.isclose(arc, 0, rel_tol=0.0, abs_tol=1e-9):
+            raise ValueError("Présence d'un arc de valeur nulle : calcul des longitudes des maisons impossible.")
+
+
+    for quadrant, arc in zip(quadrants, arcs):
+        start, end = quadrant
         step = arc / 3
-            
+                
         for i in range(0, 3):
             longitude = (start + i*step) %360
             houses_longitudes_porphyre.append(longitude)
 
-    return tuple(houses_longitudes_porphyre)
+    return tuple(houses_longitudes_porphyre)   
 
 # ======================================================= PLACIDUS ============================================================
 def get_placidus_nth_cusp_residual(
@@ -115,7 +134,7 @@ def get_placidus_nth_cusp(
     # La valeur absolue de la latitude permet de prendre en compte les deux hémisphères.
 
     if abs(latitude) >= (90 - mean_obliquity):
-        raise ValueError("\nLe système Placidus n'est pas défini aux latitudes polaires.")
+        raise ValueError("Le système Placidus n'est pas défini aux latitudes polaires.")
     
     # ======================== # Initialisation des bornes de l'intervalle de recherche à réduire :
     # - MC → ASC pour les cuspides XI et XII.
