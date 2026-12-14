@@ -21,3 +21,7 @@ personal_notes/
 !pictures/
 !pictures/*.png
 !pictures/*.jpg
+
+# Fichiers de dépendances
+!/requirements.txt
+!/requirements-dev.txt

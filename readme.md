@@ -123,7 +123,7 @@ Deux configurations symétriques aux hautes latitudes ont également été compa
 
 ## 📸 Aperçu du programme
 
-<img src="pictures/astroprov.png" alt="Capture d'écran d'ASTROLOGIK" width="850">
+<img src="pictures/astroprov.png" alt="Capture d'écran d'ASTROLOGIK" width="950">
 
 ## 🛠️ Technologies utilisées
 
@@ -163,7 +163,7 @@ ASTROLOGIK/
 │   └── solvers.py             # Solveur générique de dichotomie
 │
 ├── debug/
-│   └── debug_ascendant.py      # Diagnostic géométrique de l’ascendant
+│   └── debug_ascendant.py     # Diagnostic géométrique de l’ascendant
 │
 ├── tests/
 │   ├── fixtures/
@@ -183,6 +183,8 @@ ASTROLOGIK/
 ├── display.py                 # Affichage et couleurs du terminal
 ├── main.py                    # Orchestration du programme
 ├── models.py                  # Dataclasses du thème natal
+├── requirements.txt           # Dépendances d'exécution
+├── requirements-dev.txt       # Dépendances de développement et de tests
 ├── user_input.py              # Gestion des saisies utilisateur
 └── pytest.ini                 # Configuration des imports et de la collecte
 ```
@@ -201,7 +203,7 @@ python -m venv .venv
 Installer les dépendances :
 
 ```powershell
-python -m pip install requests tzdata pytest
+python -m pip install -r requirements.txt
 ```
 
 Lancer le programme :
@@ -222,13 +224,22 @@ Le projet utilise `pytest` pour vérifier les calculs astronomiques, géométriq
 
 ### Suite ordinaire
 
-Depuis la racine du projet, dans `.venv` :
+Depuis la racine du projet, dans l'environnement virtuel `.venv`, installer les dépendances de développement :
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+Exécuter la suite de tests :
 
 ```powershell
 python -m pytest -v
 ```
 
-**274 tests réussis sur 274 (14 décembre 2026, Python 3.14.4, pytest 9.2.0, 2,97 s).**
+**274 tests réussis sur 274 (14 décembre 2026, Python 3.14.4).**
+
+L'installation des dépendances et l'exécution de la suite ordinaire ont également été vérifiées dans un environnement virtuel vierge, ainsi que le fonctionnement de l'application avec les API réelles.
+
 
 Les tests couvrent notamment :
 
