@@ -19,7 +19,9 @@ L'objectif est de développer progressivement une application capable de calcule
 > - Version expérimentale, interface en ligne de commande (CLI).
 > - Quatre systèmes de domification implémentés : maisons égales, Porphyre, Placidus et signes entiers.
 > - Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
-> - Gestion des limitations de Placidus aux latitudes polaires.
+> - Gestion des limitations de Placidus aux latitudes polaires et des singularités géométriques de l’ascendant.
+> - Architecture structurée autour du thème natal et séparation des calculs et de l’affichage.
+> - 274 tests automatisés réussis, dont six scénarios d’intégration.
 
 ## ✨ Fonctionnalités actuelles
 
@@ -44,6 +46,7 @@ L'objectif est de développer progressivement une application capable de calcule
 - Calcul de l'ascension droite et de la déclinaison des points situés sur l'écliptique.
 - Calcul des semi-arcs diurne et nocturne.
 - Calcul et normalisation de l'angle horaire.
+- Calcul de la hauteur d’un point céleste à partir de la latitude, de la déclinaison et de l’angle horaire.
 - Gestion des conversions entre degrés et radians, des erreurs d'arrondi et des domaines de définition des fonctions trigonométriques.
 
 ### 📐 Géométrie astrologique
@@ -51,10 +54,8 @@ L'objectif est de développer progressivement une application capable de calcule
 - Calcul des distances angulaires entre deux positions sur le cercle zodiacal.
 - Identification des aspects planétaires selon leurs angles et les tolérances définies.
 - Calcul de l'ascendant (ASC), du descendant (DSC), du Milieu du Ciel (MC) et du Fond du Ciel (IC).
-- Calcul des douze cuspides selon trois systèmes de domification.
-- Détermination de la maison occupée par chaque planète à partir de sa longitude écliptique.
-- Gestion du franchissement de 0° sur le cercle zodiacal.
-- Affichage des positions planétaires avec leur signe, leur degré zodiacal et leur maison lorsque celle-ci est calculée.
+- Sélection de l’intersection orientale de l’écliptique et de l’horizon à partir de l’angle horaire, notamment aux hautes latitudes.
+- Détection des pôles géographiques, des plans confondus ou numériquement indiscernables et des intersections situées sur le méridien local.
 
 ### 🧭 Systèmes de domification
 
@@ -63,6 +64,14 @@ L'objectif est de développer progressivement une application capable de calcule
 - Gestion du franchissement de 0° sur le cercle zodiacal.
 - Affichage des positions planétaires avec leur signe, leur degré zodiacal et leur maison lorsque celle-ci est calculée.
 - Poursuite de l'affichage du thème natal lorsque le système de domification sélectionné ne permet pas de calculer les maisons.
+- Contrôle des arcs de Porphyre : somme de 360° et rejet des arcs nuls ou quasi nuls (tolérance absolue de `1e-9` degré).
+- Conservation des données disponibles lorsque l’ascendant et les maisons ne peuvent pas être déterminés.
+
+### 🧱 Structuration du thème natal
+
+- Modélisation des données avec les dataclasses `Location`, `ChartParameters` et `NatalChart`.
+- Centralisation des calculs dans `calculate_natal_chart()`, indépendamment de l’affichage.
+- Transmission des erreurs de calcul dans le résultat du thème natal pour permettre un affichage partiel.
 
 ### 🧮 Placidus : résolution numérique
 
@@ -108,6 +117,10 @@ Cette validation porte sur les cuspides et les configurations étudiées ; elle 
 
 Voir la [documentation de validation](validation/readme.md) pour la provenance des références, les commandes de reproduction et les limites rencontrées.
 
+### Validation complémentaire de l’ascendant
+
+Deux configurations symétriques aux hautes latitudes ont également été comparées à Swiss Ephemeris 2.10.03 (`houses_ex`, système `b'E'`, option `FLG_NONUT`), pour le 1er janvier 2000 à 11 h UTC : Tromsø (69.6492°, 18.9553°) et son antipode (-69.6492°, -161.0447°). Les ascendants de référence sont respectivement 306.4916031322761° et 126.49160313227617°. Les descendants sont déduits par opposition à 180°. La tolérance de comparaison retenue pour ces deux cas est d’une seconde d’arc. Cette validation ne s’étend pas à toutes les configurations polaires.
+
 ## 📸 Aperçu du programme
 
 <img src="pictures/astroprov.png" alt="Capture d'écran d'ASTROLOGIK" width="850">
@@ -117,6 +130,7 @@ Voir la [documentation de validation](validation/readme.md) pour la provenance d
 - **Python** : développement de l'application.
 - **Requests** : communication avec les API NASA JPL Horizons et Nominatim.
 - **Nominatim (OpenStreetMap)** : géocodage des lieux.
+- **dataclasses** : modélisation des paramètres et des résultats du thème natal.
 - **datetime** : manipulation des dates et des heures.
 - **zoneinfo / tzdata** : gestion des fuseaux horaires.
 - **math** : trigonométrie, calculs astronomiques et précision numérique.
@@ -138,7 +152,8 @@ ASTROLOGIK/
 │   ├── zodiac.py              # Conversion des longitudes en signes tropicaux
 │   ├── geometry.py            # Géométrie du cercle zodiacal
 │   ├── aspects.py             # Identification des aspects planétaires
-│   └── houses.py              # Domification et attribution des maisons
+│   ├── houses.py              # Domification et attribution des maisons
+│   └── natal_chart.py         # Calcul et assemblage du thème natal
 │
 ├── astronomy/
 │   ├── coordinates.py         # Angles, coordonnées équatoriales, semi-arcs
@@ -147,9 +162,13 @@ ASTROLOGIK/
 ├── numerical/
 │   └── solvers.py             # Solveur générique de dichotomie
 │
+├── debug/
+│   └── debug_ascendant.py      # Diagnostic géométrique de l’ascendant
+│
 ├── tests/
 │   ├── fixtures/
 │   │   └── placidus_reference.json
+│   ├── test_calculate_natal_chart.py
 │   ├── test_placidus_reference.py
 │   └── ...                    # Autres tests automatisés
 │
@@ -163,6 +182,7 @@ ASTROLOGIK/
 ├── dates_and_time.py          # Fuseaux horaires et conversions UTC
 ├── display.py                 # Affichage et couleurs du terminal
 ├── main.py                    # Orchestration du programme
+├── models.py                  # Dataclasses du thème natal
 ├── user_input.py              # Gestion des saisies utilisateur
 └── pytest.ini                 # Configuration des imports et de la collecte
 ```
@@ -208,7 +228,7 @@ Depuis la racine du projet, dans `.venv` :
 python -m pytest -v
 ```
 
-**226 tests réussis sur 226 (9 décembre 2026, Python 3.14.4).**
+**274 tests réussis sur 274 (14 décembre 2026, Python 3.14.4, pytest 9.2.0, 2,97 s).**
 
 Les tests couvrent notamment :
 
@@ -222,13 +242,14 @@ Les tests couvrent notamment :
 
 - L'obliquité moyenne de l'écliptique.
 - L'ascension droite et la déclinaison.
-- Les semi-arcs diurne et nocturne et l'angle horaire.
+- Les semi-arcs diurne et nocturne, l'angle horaire et la hauteur céleste.
 
 #### 📐 Géométrie astrologique
 
 - Les calculs zodiacaux et les distances angulaires.
 - Le calcul et l'affichage des aspects planétaires.
-- L'ascendant et le descendant, avec comparaison à une référence externe.
+- L'ascendant et le descendant, avec comparaison à des références externes, y compris aux hautes latitudes.
+- Les singularités géométriques et les latitudes invalides.
 - Le Milieu du Ciel et le Fond du Ciel.
 
 #### 🧭 Domification
@@ -236,6 +257,8 @@ Les tests couvrent notamment :
 - Les quatre systèmes de domification : maisons égales, Porphyre, Placidus et signes entiers.
 - La sélection et l'exécution des différents systèmes de domification.
 - L'attribution des planètes aux maisons astrologiques.
+- Le rejet des arcs invalides, nuls ou quasi nuls de Porphyre.
+- Les découpages de Porphyre, des maisons égales et des signes entiers avec les angles de Tromsø.
 
 #### 🧮 Résolution et validation numériques
 
@@ -248,6 +271,21 @@ Les tests couvrent notamment :
 
 - La récupération des positions planétaires via l'API NASA JPL Horizons.
 - La gestion des données manquantes.
+
+#### 🔗 Tests d’intégration
+
+Six scénarios vérifient la chaîne de calcul du thème natal avec des positions planétaires simulées par des fixtures et `monkeypatch` :
+
+| Lieu | Domification | Résultat attendu |
+| --- | --- | --- |
+| Paris | Placidus | Thème complet |
+| Tromsø | Placidus | Thème partiel, erreur de domification |
+| Pôle Nord | Placidus | Thème partiel, ascendant et maisons indéterminés |
+| Tromsø | Maisons égales | Thème complet |
+| Tromsø | Porphyre | Thème complet |
+| Tromsø | Signes entiers | Thème complet |
+
+Les tests vérifient les angles, les aspects attendus, les cuspides, les attributions planétaires et la gestion des erreurs, sans appel réel à NASA Horizons.
 
 ### Suite de validation externe
 
@@ -267,16 +305,19 @@ pythonpath = .
 testpaths = tests
 ```
 
-La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que `validation/` peut être sélectionné explicitement. Les 26 tests sur références JSON sont déjà inclus dans les 209 tests ordinaires.
+La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que `validation/` peut être sélectionné explicitement. Les 26 tests sur références JSON sont déjà inclus dans les 274 tests ordinaires.
 
 ## 🔮 Évolutions envisagées
 
-- Renforcer les tests d'intégration des calculs et de l'interface.
-- Générer une représentation graphique du thème astral.
-- Explorer différents systèmes astrologiques.
-- Ajouter des interprétations astrologiques.
-- Implémenter les calculs de transits planétaires.
-- Enregistrer et consulter les thèmes dans une base SQLite.
+- [x] Structurer les données et séparer le calcul du thème natal de son affichage.
+- [x] Ajouter les premiers tests d’intégration du moteur de calcul.
+- [ ] Préparer une première release.
+- [ ] Renforcer les tests de l’interface et étendre la couverture des configurations géométriques.
+- [ ] Générer une représentation graphique du thème astral.
+- [ ] Explorer différents systèmes astrologiques.
+- [ ] Ajouter des interprétations astrologiques.
+- [ ] Implémenter les calculs de transits planétaires.
+- [ ] Enregistrer et consulter les thèmes dans une base SQLite.
 
 ## 📚 Objectifs pédagogiques
 
@@ -292,8 +333,9 @@ Ce projet me permet d'approfondir :
 - Les fonctions d'ordre supérieur et les fermetures (closures).
 - L'organisation modulaire d'une application Python et la conception de fonctions indépendantes, réutilisables et testables.
 - Les annotations de type et la documentation des fonctions.
+- La modélisation des données avec les dataclasses.
 - La manipulation des chemins et la sérialisation des données JSON.
-- Les tests automatisés avec `pytest` : paramétrage, exceptions, simulations avec `monkeypatch` et tests de non-régression.
+- Les tests automatisés avec `pytest` : paramétrage, exceptions, fixtures, simulations avec `monkeypatch`, tests d’intégration et tests de non-régression.
 - La validation numérique par comparaison à un moteur externe et la constitution de données de référence reproductibles.
 - L'isolation des dépendances et la configuration de suites de tests distinctes.
 - Le versionnement du code avec Git et GitHub.
