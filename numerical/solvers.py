@@ -113,3 +113,103 @@ def bisection(
     m = (a + b) / 2
     return m
 
+
+def resolve_angular_collisions(
+    positions: dict[str, float],
+    minimum_separation: float = 15.0,
+    tolerance: float = 0.001,
+    max_iterations: int = 500
+) -> dict[str, float]:
+    
+    # Clauses de garde
+    for item, angle in positions.items():
+        if not math.isfinite(angle) or angle < 0 or angle >= 360:
+            raise ValueError(f"L'angle associé à {item} doit être fini et compris entre 0° inclus et 360° exclu.")
+    
+    if not math.isfinite(minimum_separation) or minimum_separation <= 0:
+        raise ValueError("La séparation minimale choisie n'est pas un nombre valide.")
+
+    if not math.isfinite(tolerance) or tolerance < 0 or tolerance >= minimum_separation:
+        raise ValueError("La tolérance doit être finie, positive ou nulle et strictement inférieure à la séparation minimale.")
+
+    if type(max_iterations) is not int or max_iterations <=0 :
+        raise ValueError("Le nombre d'itérations maximum doit être un entier strictement positif.")
+    
+    if len(positions) < 2:
+        return positions.copy()
+    
+    # Rangement des planètes par longitude croissante
+    sorted_items = sorted(
+        positions.items(),
+        key=lambda item: item[1]
+    )
+
+    # Récupérer les couples du dictionnaire
+    # Expression	        Éléments récupérés
+    # positions.keys()	    """Soleil"""
+    # positions.values()	30
+    # positions.items()	    "(""Soleil"", 30)"
+    # C'est la troisième méthode qui nous intéresse.
+
+    # Accéder à la longitude
+    # Notre variable item représentera donc un tuple.
+    # item = ("Soleil", 30) / item[0] = "Soleil" / item[1] = 30
+
+    iteration = 0
+    display_positions = positions.copy()
+    correction_applied = True
+
+    if len(sorted_items) * minimum_separation > 360:
+        raise ValueError("La séparation minimale est trop grande pour le nombre d'items.")
+
+    while correction_applied and iteration < max_iterations:
+
+        correction_applied = False
+
+        for index, current_item in enumerate(sorted_items):
+            next_item = sorted_items[(index + 1) % len(sorted_items)]
+            
+            item_1 = current_item[0]
+            item_2 = next_item[0]
+            # current_item = ("Soleil", 30)
+            # next_item = ("Lune", 33)
+
+            angle_1 = display_positions[item_1]
+            angle_2 = display_positions[item_2]
+
+            distance = (angle_2 - angle_1)
+            
+            if index == len(sorted_items) - 1:
+                distance += 360
+            
+            if distance < minimum_separation - tolerance:
+                correction_applied = True
+                missing_distance = minimum_separation - distance
+                correction = missing_distance/2
+
+                display_positions[item_1] = (angle_1 - correction)
+                display_positions[item_2] = (angle_2 + correction)
+
+        iteration += 1
+
+    for index, current_item in enumerate(sorted_items):
+        next_item = sorted_items[(index + 1) % len(sorted_items)]
+    
+        item_1 = current_item[0]
+        item_2 = next_item[0]
+
+        angle_1 = display_positions[item_1]
+        angle_2 = display_positions[item_2]
+
+        distance = angle_2 - angle_1
+        if index == len(sorted_items) - 1:
+            distance += 360
+    
+        if distance < minimum_separation - tolerance:
+            raise RuntimeError("Impossible de résoudre les collisions dans le nombre d'itérations autorisé.")
+
+    for item, angle in display_positions.items():
+        display_positions[item] = angle % 360
+
+    return display_positions
+    

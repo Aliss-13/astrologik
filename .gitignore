@@ -31,3 +31,6 @@ personal_notes/
 # Fichiers de dépendances
 !/requirements.txt
 !/requirements-dev.txt
+
+# Generated astrological chart
+/carte_astrale.svg
