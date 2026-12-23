@@ -1,4 +1,4 @@
-from display import DIM, RESET, YELLOW
+from display import DIM, RESET, YELLOW, LIGHT_GREEN
 from datetime import datetime
 
 
@@ -25,9 +25,9 @@ def get_city_name():
 
     if not city:
         return
-        
+
     return city
-    
+
 
 def get_city_data(available_cities):
 
@@ -55,16 +55,16 @@ def ask_ambiguous_time():
     print()
     print(f"{YELLOW}⚠️  Jean-Michel Apeuprès a détecté une anomalie temporelle !{RESET}")
     print("Votre heure de naissance correspond à deux horaires possibles :")
-    
+
     while True:
-    
-        print("[1] Première occurrence") 
+
+        print("[1] Première occurrence")
         print("[2] Deuxième occurrence")
         print("[3] La réponse D : calculer les deux versions")
-    
+
         choice = input("> ")
         print()
-    
+
         if choice in ("1", "2", "3"):
             return choice
 
@@ -73,16 +73,16 @@ def get_house_domification_system():
 
     print()
     print(f"{YELLOW}Choix du système de domification{RESET}")
-    print(f"{DIM}Vous pouvez prendre Placidus par défaut si vous ne savez pas.{RESET}")
-    
+    print()
+
     while True:
-        print("[1] Placidus")
-        print("[2] Maisons égales") 
+        print(f"{LIGHT_GREEN}[1] Placidus{RESET} {DIM}(Système le plus répandu en astrologie occidentale moderne){RESET}")
+        print("[2] Maisons égales")
         print("[3] Porphyre")
         print("[4] Signes entiers")
-    
+
         choice = input("> ")
         print()
-    
+
         if choice in ("1", "2", "3", "4"):
             return choice

@@ -25,8 +25,8 @@ RESET = "\033[0m"
 
 ASPECT_COLORS = {
     "Conjonction": MAGENTA,
-    "Sextile": BLUE,
-    "Carré": RED,
+    "Sextile": CYAN,
+    "Carré": SOBER_RED,
     "Trigone": BLUE,
     "Opposition": RED
 }
@@ -111,7 +111,7 @@ def display_natal_chart(natal_chart: NatalChart) -> None:
         )
     elif natal_chart.ascendant_error is not None:
         print(f"\n{natal_chart.ascendant_error}")
-    
+
     # Affichage : Milieu du Ciel, Fond du Ciel
     display_medium_coeli_and_imum_coeli(natal_chart.medium_coeli, natal_chart.imum_coeli)
 
@@ -181,7 +181,7 @@ def display_planets_positions(positions, planets_in_houses=None):
     for planet_name, planet_position in positions.items():
 
         if planet_position is not None:
-            
+
             zodiac_sign = get_zodiac_sign(planet_position)
             zodiac_sign_degree = get_zodiac_sign_degree(planet_position)
             name_color = PLANET_COLORS[planet_name]
@@ -209,7 +209,7 @@ def display_ascendant_and_descendant(ascendant, descendant):
     zodiac_sign_descendant_degree = get_zodiac_sign_degree(descendant)
     zodiac_ascendant_symbol = ZODIAC_SYMBOLS[zodiac_sign_ascendant]
     zodiac_descendant_symbol = ZODIAC_SYMBOLS[zodiac_sign_descendant]
-    
+
     print(f"{YELLOW}{ARROW_LEFT} Ascendant : {zodiac_sign_ascendant} {zodiac_ascendant_symbol}{RESET} {DIM}({ascendant:.2f}° | {zodiac_sign_ascendant_degree:.2f}°){RESET}")
     print(f"{SILVER}{ARROW_RIGHT} Descendant : {zodiac_sign_descendant} {zodiac_descendant_symbol}{RESET} {DIM}({descendant:.2f}° | {zodiac_sign_descendant_degree:.2f}°){RESET}")
     print()
@@ -223,7 +223,7 @@ def display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli):
     zodiac_sign_ic_degree = get_zodiac_sign_degree(imum_coeli)
     zodiac_mc_symbol = ZODIAC_SYMBOLS[zodiac_sign_mc]
     zodiac_ic_symbol = ZODIAC_SYMBOLS[zodiac_sign_ic]
-    
+
     print(f"{CYAN}{ARROW_UP} Milieu du Ciel : {zodiac_sign_mc} {zodiac_mc_symbol}{RESET} {DIM}({medium_coeli:.2f}° | {zodiac_sign_mc_degree:.2f}°){RESET}")
     print(f"{SILVER}{ARROW_DOWN} Fond du Ciel : {zodiac_sign_ic} {zodiac_ic_symbol}{RESET} {DIM}({imum_coeli:.2f}° | {zodiac_sign_ic_degree:.2f}°){RESET}")
     print()
@@ -232,7 +232,7 @@ def display_medium_coeli_and_imum_coeli(medium_coeli, imum_coeli):
 def display_sun_position(positions):
 
     sun_position = positions["Soleil"]
-    
+
     zodiac_solar_sign = get_zodiac_sign(sun_position)
     zodiac_solar_sign_degree = get_zodiac_sign_degree(sun_position)
     zodiac_solar_sign_symbol = ZODIAC_SYMBOLS[zodiac_solar_sign]

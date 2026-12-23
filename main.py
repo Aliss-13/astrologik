@@ -8,6 +8,10 @@ from api.geography import search_cities
 from models import Location, ChartParameters
 
 from astrology.natal_chart import calculate_natal_chart
+from graphics.create_natal_chart_figure import create_natal_chart_figure
+
+import matplotlib.pyplot as plt
+
 
 # Choix ville
 def city_choice() -> Location | None:
@@ -97,10 +101,19 @@ def main():
             domification_choice=domification_choice,
             orb=5.0
             )
-        
+
         natal_chart = calculate_natal_chart(chart_parameters)
-        
+
         display_natal_chart(natal_chart)
+
+        figure = create_natal_chart_figure(natal_chart) # pas besoin de récupérer chart_style avec le style par défaut
+
+        figure.savefig("carte_astrale.svg", bbox_inches="tight") # Enregistrement en SVG
+        plt.show() # Affichage
+
+        # plt.savefig(...)	    Enregistre la figure active.
+        # figure.savefig(...)	Enregistre précisément cette figure.
+        # plt.show()	        Affiche les figures ouvertes.
 
 
 if __name__ == "__main__":
