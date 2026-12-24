@@ -10,7 +10,7 @@ from graphics.style import (
     get_default_aspects_colors
 )
 
-# python -m pytest tests/test_chart_style.py -v
+# python -m pytest tests/graphics/test_chart_style.py -v
 
 # --------------------------------------------------------------------------------------------------------------------
 def test_chart_style_default_initialization():

@@ -2,7 +2,7 @@ import pytest
 from dates_and_time import convert_to_utc, analyze_local_time
 
 
-# python -m pytest tests/test_convert_to_utc.py -v
+# python -m pytest tests/dates_and_time/test_convert_to_utc.py -v
 
 
 @pytest.mark.parametrize( # À retenir : un décorateur agit sur la fonction qui le suit, pas sur toutes les fonctions du fichier.
@@ -26,7 +26,7 @@ def test_convert_to_utc(start_time, timezone_name, expected):
     result = convert_to_utc(time_status, date_first, date_second, choice=None)
 
     assert result == expected
-    
+
 
 
 @pytest.mark.parametrize(

@@ -34,7 +34,7 @@ def residual_tiny_positive(x):
 def residual_tiny(x):
     return (x - 30) * 1e-200
 
-# python -m pytest tests/test_bisection.py -v
+# python -m pytest tests/numerical/test_bisection.py -v
 
 @pytest.mark.parametrize(
     "residual, a, b, max_iterations, tolerance, expected",
@@ -102,7 +102,7 @@ def test_bisection_invalid_max_iterations_value(max_iterations):
 
 
 @pytest.mark.parametrize(
-    "a, b, tolerance", 
+    "a, b, tolerance",
         [
             (float("inf"), 90, 1e-6),
             (float("-inf"), 90, 1e-6),
@@ -126,7 +126,7 @@ def test_bisection_non_finite_parameters(a, b, tolerance):
 
 
 @pytest.mark.parametrize(
-    "function, a, b", 
+    "function, a, b",
         [
             (residual_nan, 0, 80),
             (residual_nan, -50, 0),

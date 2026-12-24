@@ -1,5 +1,8 @@
 from display import display_planetary_aspects
 
+# python -m pytest tests/display/test_display_planetary_aspects.py -v
+
+
 def test_display_planetary_aspects(capsys):
 
     aspects = [

@@ -2,7 +2,7 @@ from astrology.houses import get_placidus_nth_cusp
 import pytest
 import math
 
-# python -m pytest tests/test_get_placidus_nth_cusp.py -v
+# python -m pytest tests/astrology/houses/test_get_placidus_nth_cusp.py -v
 
 @pytest.mark.parametrize(
     "start, end, semi_arc_factor, expected",
@@ -42,7 +42,7 @@ def test_get_placidus_nth_cusp(start, end, local_sidereal_angle, latitude, mean_
 )
 
 def test_get_placidus_nth_cusp_polar_latitudes(latitude):
-    
+
     with pytest.raises(ValueError, match="Le système Placidus n'est pas défini aux latitudes polaires."):
         get_placidus_nth_cusp(190, 100, math.radians(100), latitude, 23.44, 1, max_iterations=100)
 

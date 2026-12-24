@@ -2,7 +2,7 @@ from astronomy.coordinates import get_nocturnal_semi_arc
 
 import pytest
 
-# python -m pytest tests/test_get_nocturnal_semi_arc.py -v
+# python -m pytest tests/astrology/houses/test_get_nocturnal_semi_arc.py -v
 
 # -s affiche les print
 

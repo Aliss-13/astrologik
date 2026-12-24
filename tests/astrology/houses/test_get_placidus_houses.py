@@ -2,7 +2,7 @@ from astrology.houses import get_placidus_houses
 import pytest
 import math
 
-# python -m pytest tests/test_get_placidus_houses.py -v
+# python -m pytest tests/astrology/houses/test_get_placidus_houses.py -v
 
 @pytest.mark.parametrize(
     "ascendant, ic, descendant, mc, local_sidereal_angle, latitude, mean_obliquity, max_iterations, expected",

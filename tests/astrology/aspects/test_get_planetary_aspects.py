@@ -1,7 +1,7 @@
 import pytest
 from astrology.aspects import get_planetary_aspects
 
-# python -m pytest tests/test_get_planetary_aspects.py -v
+# python -m pytest tests/astrology/aspects/test_get_planetary_aspects.py -v
 
 @pytest.mark.parametrize(
     "positions, orb, expected",

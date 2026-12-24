@@ -1,7 +1,7 @@
 import pytest
 import api.astronomy
 
-# python -m pytest tests/test_planet_position.py -v
+# python -m pytest tests/astrology/zodiac/test_planet_position.py -v
 
 @pytest.mark.parametrize(
     "failed_planet_id, expected_name",
@@ -16,7 +16,7 @@ def test_missing_planet_position(monkeypatch, failed_planet_id, expected_name):
 
     # Pour simuler la NASA, pytest propose un outil appelé monkeypatch.
     # Il permet de remplacer temporairement une fonction par une autre pendant un test, sans modifier ton véritable programme.
-    
+
     start_time = "2022-01-01 14:00"
 
     def fake_get_planet_position(planet_id, start_time):
@@ -34,19 +34,19 @@ def test_missing_planet_position(monkeypatch, failed_planet_id, expected_name):
     # Cette modification sera automatiquement annulée après le test.
 
     with pytest.raises(ValueError, match=f"La longitude de {expected_name} n'a pas pu être récupérée"):
-        
+
         api.astronomy.get_all_planets_positions(start_time)
 
 
 def test_all_planets_positions(monkeypatch):
-    
+
     start_time = "2022-01-01 14:00"
-    
+
     called_ids = []
 
     def fake_get_planet_position(planet_id, start_time):
         called_ids.append(planet_id)
-        return 253.5 
+        return 253.5
 
     monkeypatch.setattr(
         api.astronomy,
@@ -58,15 +58,14 @@ def test_all_planets_positions(monkeypatch):
     assert called_ids == list(api.astronomy.PLANETS.values())
     assert len(positions) == len(api.astronomy.PLANETS)
     assert positions.keys() == api.astronomy.PLANETS.keys()
-   
+
 
     for planet_name, longitude in positions.items():
         assert longitude == 253.5
 
-    
-
-    
 
 
 
-    
+
+
+

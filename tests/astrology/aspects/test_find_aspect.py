@@ -1,7 +1,7 @@
 import pytest
 from astrology.aspects import find_aspect
 
-# python -m pytest tests/test_find_aspect.py -v
+# python -m pytest tests/astrology/aspects/test_find_aspect.py -v
 
 @pytest.mark.parametrize(
     "distance, orb, expected",

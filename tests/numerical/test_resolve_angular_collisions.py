@@ -2,7 +2,7 @@ import pytest
 
 from numerical.solvers import resolve_angular_collisions
 
-# python -m pytest tests/test_resolve_angular_collisions.py -v
+# python -m pytest tests/numerical/test_resolve_angular_collisions.py -v
 
 @pytest.mark.parametrize(
     "positions",
@@ -57,17 +57,17 @@ def test_resolve_angular_collisions_from_hell():
     assert result.keys() == positions.keys()
 
     for angle in result.values():
-        assert 0 <= angle  < 360    
-    
+        assert 0 <= angle  < 360
+
     sorted_angles = sorted(result.values())
 
     for index, current_angle in enumerate(sorted_angles):
         next_angle = sorted_angles[(index + 1) % len(sorted_angles)]
         distance = (next_angle - current_angle)
-    
+
         if index == len(sorted_angles) - 1:
             distance += 360
-    
+
         assert distance >= 15 - 0.001
 
 
@@ -99,7 +99,7 @@ def test_resolve_angular_collisions_insufficient_capacity():
 
 
 @pytest.mark.parametrize(
-    "positions, invalid_item", 
+    "positions, invalid_item",
     [
         ({"A": 2000, "B": 30.0, "C": 60.0, "D": 90.0}, "A"),
         ({"A": 180, "B": 30.0, "C": -15}, "C"),
@@ -118,12 +118,12 @@ def test_resolve_angular_collisions_invalid_angle(positions, invalid_item):
 
 
 @pytest.mark.parametrize(
-    "invalid_minimum_separation", 
+    "invalid_minimum_separation",
     [0, -15, float("-inf"), float("nan"), float("inf")]
 )
 
 def test_resolve_angular_collisions_invalid_minimum_separation(invalid_minimum_separation):
-    
+
     positions = {
         "A": 30.0,
         "B": 80.0,
@@ -136,12 +136,12 @@ def test_resolve_angular_collisions_invalid_minimum_separation(invalid_minimum_s
 
 
 @pytest.mark.parametrize(
-    "invalid_tolerance", 
+    "invalid_tolerance",
     [15, -15, 20, float("-inf"), float("nan"), float("inf")]
 )
 
 def test_resolve_angular_collisions_invalid_tolerance(invalid_tolerance):
-    
+
     positions = {
         "A": 30.0,
         "B": 80.0,
@@ -154,12 +154,12 @@ def test_resolve_angular_collisions_invalid_tolerance(invalid_tolerance):
 
 
 @pytest.mark.parametrize(
-    "invalid_max_iterations", 
+    "invalid_max_iterations",
     [0, -15, 2.5, float("-inf"), float("nan"), float("inf"), "prout", True, False, 2.0]
 )
 
 def test_resolve_angular_collisions_invalid_max_iterations(invalid_max_iterations):
-    
+
     positions = {
         "A": 30.0,
         "B": 80.0,
@@ -201,12 +201,12 @@ def test_resolve_angular_collisions_success_at_last_iteration():
 
 
 @pytest.mark.parametrize(
-    "tolerance, expected", 
+    "tolerance, expected",
     [
         (0.001, {"A": 30.0, "B": 44.9995}),
         (0.0001, {"A": 29.99975, "B": 44.99975}),
         (0.0, {"A": 29.99975, "B": 44.99975}),
-        
+
     ]
 )
 
@@ -220,13 +220,13 @@ def test_resolve_angular_collisions_tolerance(tolerance, expected):
 
 
 @pytest.mark.parametrize(
-    "positions, expected", 
+    "positions, expected",
     [
         ({}, {}),
         ({"A": 30.0}, {"A": 30.0}),
         ({"A": 30.0, "B": 90.0}, {"A": 30.0, "B": 90.0}),
         ({"A": 30.0, "B": 34.0}, {"A": 24.5, "B": 39.5})
-        
+
     ]
 )
 

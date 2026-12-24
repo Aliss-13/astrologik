@@ -2,7 +2,7 @@ from astrology.houses import get_equal_houses
 
 import pytest
 
-# python -m pytest tests/test_get_equal_houses.py -v
+# python -m pytest tests/astrology/houses/test_get_equal_houses.py -v
 
 @pytest.mark.parametrize(
     "ascendant, i, expected",

@@ -1,7 +1,7 @@
 from dates_and_time import analyze_local_time
 import pytest
 
-# python -m pytest tests/test_analyze_local_time.py -v
+# python -m pytest tests/dates_and_time/test_analyze_local_time.py -v
 
 @pytest.mark.parametrize(
     "start_time, timezone_name, expected_time_status, expected_date_first, expected_date_second",
@@ -24,8 +24,8 @@ def test_analyze_local_time(start_time, timezone_name, expected_time_status, exp
         assert date_first is None
     else:
         assert date_first.strftime("%Y-%m-%d %H:%M") == expected_date_first
-    
-    
+
+
     if expected_date_second is None:
         assert date_second is None
     else:

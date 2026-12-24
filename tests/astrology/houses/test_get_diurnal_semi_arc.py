@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-# python -m pytest tests/test_get_diurnal_semi_arc.py -v
+# python -m pytest tests/astrology/houses/test_get_diurnal_semi_arc.py -v
 
 # -s affiche les print
 

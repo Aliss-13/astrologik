@@ -1,7 +1,7 @@
 import pytest
 from astrology.zodiac import get_zodiac_sign
 
-# python -m pytest tests/test_get_zodiac_sign.py -v
+# python -m pytest tests/astrology/zodiac/test_get_zodiac_sign.py -v
 
 @pytest.mark.parametrize(
     "longitude, expected",

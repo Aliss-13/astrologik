@@ -7,7 +7,7 @@ from graphics.geometry import (
     get_circle_angles
 )
 
-# python -m pytest tests/test_graphics_geometry.py -v
+# python -m pytest tests/graphics/test_graphics_geometry.py -v
 
 
 @pytest.mark.parametrize(

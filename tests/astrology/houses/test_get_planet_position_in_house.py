@@ -2,13 +2,13 @@ from astrology.houses import get_planet_position_in_house
 
 import pytest
 
-# python -m pytest tests/test_get_planet_position_in_house.py -v
+# python -m pytest tests/astrology/houses/test_get_planet_position_in_house.py -v
 
 @pytest.mark.parametrize(
     "houses, longitudes, expected",
     [
         (
-            (210, 230, 250, 270, 310, 350, 30, 50, 70, 90, 130, 170), 
+            (210, 230, 250, 270, 310, 350, 30, 50, 70, 90, 130, 170),
 
             {
                 "Saturne": 210, # Saturne	  210°	   Première cuspide
@@ -22,13 +22,13 @@ import pytest
             },
 
             {
-                "Saturne": 1, 
-                "Jupiter": 1, 
-                "Soleil": 6, 
-                "Mars": 6, 
-                "Lune": 6, 
-                "Vénus": 6, 
-                "Mercure": 7, 
+                "Saturne": 1,
+                "Jupiter": 1,
+                "Soleil": 6,
+                "Mars": 6,
+                "Lune": 6,
+                "Vénus": 6,
+                "Mercure": 7,
                 "Neptune": 12
             }
         ),
@@ -36,11 +36,11 @@ import pytest
         ((210, 230, 250, 270, 310, 350, 30, 50, 70, 90, 130, 170), {}, {}),
 
         (
-            (210, 230, 250, 270, 310, 350, 30, 50, 70, 90, 130, 170), 
-        
+            (210, 230, 250, 270, 310, 350, 30, 50, 70, 90, 130, 170),
+
             {
-                "P1": 210, 
-                "P2": 230, 
+                "P1": 210,
+                "P2": 230,
                 "P3": 250,
                 "P4": 270,
                 "P5": 310,
@@ -52,10 +52,10 @@ import pytest
                 "P11": 130,
                 "P12": 170
             },
-        
+
             {
-                "P1": 1, 
-                "P2": 2, 
+                "P1": 1,
+                "P2": 2,
                 "P3": 3,
                 "P4": 4,
                 "P5": 5,

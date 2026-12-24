@@ -3,7 +3,7 @@ from astrology.houses import get_houses_longitudes
 
 import pytest
 
-# python -m pytest tests/test_get_houses_longitudes.py -v
+# python -m pytest tests/astrology/houses/test_get_houses_longitudes.py -v
 
 # Pour simuler la NASA, pytest propose un outil appelé monkeypatch.
 # Il permet de remplacer temporairement une fonction par une autre pendant un test, sans modifier ton véritable programme.
