@@ -219,19 +219,29 @@ ASTROLOGIK/
 │   ├── drawing.py                    # Fonctions de dessin des éléments graphiques
 │   └── create_natal_chart_figure.py  # Assemblage de la carte astrale
 │
-├── tests/
+├── tests/                            # Tests automatisés
+│   ├── astrology/
+│   │   ├── aspects/
+│   │   ├── geometry/
+│   │   ├── houses/
+│   │   └── zodiac/
+│   ├── astronomy/
+│   │   ├── coordinates/
+│   │   └── time_calculations/
+│   ├── dates_and_time/
+│   ├── display/
 │   ├── fixtures/
 │   │   └── placidus_reference.json
-│   ├── test_calculate_natal_chart.py
-│   ├── test_placidus_reference.py
-│   ├── test_chart_style.py
-│   └── ...                           # Autres tests automatisés
+│   ├── graphics/
+│   ├── integration/
+│   ├── numerical/
+│   └── user_input/
 │
-├── validation/
+├── validation/                       # Procédure de validation externe
 │   ├── swiss_ephemeris_validation.py
 │   ├── test_swiss_ephemeris_validation.py
 │   ├── generate_placidus_references.py
-│   └── README.md                     # Procédure de validation externe
+│   └── README.md
 │
 ├── pictures/                         # Illustrations et captures d'écran
 ├── dates_and_time.py                 # Fuseaux horaires et conversions UTC
