@@ -375,10 +375,10 @@ def test_draw_chart_angles_axis_cross_partial_angles(ax):
 
     assert labels == expected_labels
 
-    # Type	    Ordonné	       Doublons autorisés
-    # list	    Oui	           Oui
-    # tuple	    Oui	           Oui
-    # set	    Non	           Non
+    # Type	    Ordonné	    Doublons	Modifiable	    Indexable
+    # list	    Oui	        Oui	        Oui	            Oui
+    # tuple	    Oui	        Oui	        Non	            Oui
+    # set	    Non	        Non	        Oui	            Non
 
 #---------------------------------------------------------------------------------------------------------------------------
 def test_draw_chart_angles_axis_cross_empty_angles(ax):
