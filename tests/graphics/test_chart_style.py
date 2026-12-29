@@ -219,7 +219,7 @@ def test_chart_style_invalid_geometric_coherence(radius_name, value):
 # --------------------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize(
     "linewidth",
-    ["outer_radius_linewidth", "zodiac_inner_radius_linewidth", "graduation_inner_radius_linewidth", "house_inner_radius_linewidth",
+    ["outer_radius_linewidth", "zodiac_inner_radius_linewidth", "graduation_inner_radius_linewidth", "houses_inner_radius_linewidth",
     "central_radius_linewidth", "zodiac_linewidth", "house_linewidth", "axis_cross_linewidth", "aspect_linewidth",
     "planet_marker_linewidth", "graduation_linewidth", "axis_cross_marker_linewidth"]
 )
@@ -235,7 +235,7 @@ def test_chart_style_invalid_linewidth_value(linewidth, value):
 # --------------------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize(
     "linewidth",
-    ["outer_radius_linewidth", "zodiac_inner_radius_linewidth", "graduation_inner_radius_linewidth", "house_inner_radius_linewidth",
+    ["outer_radius_linewidth", "zodiac_inner_radius_linewidth", "graduation_inner_radius_linewidth", "houses_inner_radius_linewidth",
     "central_radius_linewidth", "zodiac_linewidth", "house_linewidth", "axis_cross_linewidth", "aspect_linewidth",
     "planet_marker_linewidth", "graduation_linewidth", "axis_cross_marker_linewidth"]
 )
@@ -407,12 +407,12 @@ def test_chart_style_zodiac_radius(
     ]
 )
 
-def test_chart_style_house_number_radius(
+def test_chart_style_houses_numbers_radius(
     houses_inner_radius, graduation_inner_radius, expected_radius
 ):
     custom_style = ChartStyle(houses_inner_radius=houses_inner_radius, graduation_inner_radius=graduation_inner_radius)
 
-    assert custom_style.house_number_radius == pytest.approx(expected_radius)
+    assert custom_style.houses_numbers_radius == pytest.approx(expected_radius)
 
 # --------------------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize(

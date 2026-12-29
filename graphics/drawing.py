@@ -159,7 +159,7 @@ def draw_circles(
     ax.plot(
         angles,
         houses_radii,
-        linewidth=chart_style.house_inner_radius_linewidth,
+        linewidth=chart_style.houses_inner_radius_linewidth,
         color=chart_style.houses_inner_radius_color
         )
 
@@ -303,7 +303,7 @@ def draw_houses_separations_and_numbers(
 
             ax.text(
                 angle,
-                chart_style.house_number_radius,
+                chart_style.houses_numbers_radius,
                 HOUSE_NUMBERS[index + 1],
                 color=chart_style.house_number_fontcolor,
                 fontfamily=chart_style.house_number_fontfamily,

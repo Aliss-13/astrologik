@@ -177,7 +177,7 @@ class ChartStyle:
             self.outer_radius_linewidth,
             self.zodiac_inner_radius_linewidth,
             self.graduation_inner_radius_linewidth,
-            self.house_inner_radius_linewidth,
+            self.houses_inner_radius_linewidth,
             self.central_radius_linewidth,
             self.zodiac_linewidth,
             self.house_linewidth,
@@ -341,7 +341,7 @@ class ChartStyle:
         return ((self.zodiac_inner_radius + self.outer_radius) / 2)
 
     @property
-    def house_number_radius(self) -> float:     # Numéros des maisons
+    def houses_numbers_radius(self) -> float:     # Numéros des maisons
         return ((self.houses_inner_radius + self.graduation_inner_radius) / 2)
 
     @property
@@ -381,7 +381,7 @@ class ChartStyle:
     outer_radius_linewidth: float = 1.2                 # épaisseur cercle extérieur du zodiaque
     central_radius_linewidth: float = 0.8               # épaisseur plus petit cercle
     zodiac_inner_radius_linewidth: float = 0.8          # épaisseur cercle intérieur du zodiaque
-    house_inner_radius_linewidth: float = 0.6           # épaisseur cercle intérieur des maisons
+    houses_inner_radius_linewidth: float = 0.6           # épaisseur cercle intérieur des maisons
     graduation_inner_radius_linewidth: float = 0.6      # épaisseur cercle intérieur graduations
 
 
