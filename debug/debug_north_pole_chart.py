@@ -2,7 +2,7 @@
 
 if __name__ == "__main__":
     from models import Location, ChartParameters
-    from astrology.natal_chart import calculate_natal_chart
+    from astrology.calculate_natal_chart import calculate_natal_chart
     from graphics.create_natal_chart_figure import create_natal_chart_figure
     import matplotlib.pyplot as plt
 

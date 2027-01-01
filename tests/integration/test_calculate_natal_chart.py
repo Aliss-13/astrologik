@@ -1,7 +1,7 @@
 import pytest
 from models import Location, ChartParameters, NatalChart
-from astrology.natal_chart import calculate_natal_chart
-import astrology.natal_chart
+from astrology.calculate_natal_chart import calculate_natal_chart
+import astrology.calculate_natal_chart
 
 # python -m pytest tests/integration/test_calculate_natal_chart.py -v
 
@@ -76,7 +76,7 @@ def mock_planetary_positions(monkeypatch, expected_positions):
         return expected_positions.copy()
 
     monkeypatch.setattr(
-        astrology.natal_chart,
+        astrology.calculate_natal_chart,
         "get_all_planets_positions",
         fake_get_all_planets_positions
     )
