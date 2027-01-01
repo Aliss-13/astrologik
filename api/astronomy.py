@@ -26,13 +26,13 @@ def get_planet_position(planet_id, start_time_utc):
 
     params = {
         "format": "json",
-        "COMMAND": planet_id, 
+        "COMMAND": planet_id,
         "QUANTITIES": "31",
         "CENTER": "500@399",
         "EPHEM_TYPE": "OBSERVER",
-        "START_TIME": start_time_utc,
-        "STOP_TIME": time_end,
-        "STEP_SIZE": "1 h"
+        "START_TIME": f"'{start_time_utc}'",
+        "STOP_TIME": f"'{time_end}'",
+        "STEP_SIZE": "'1 h'"
     }
 
     try:
@@ -42,14 +42,14 @@ def get_planet_position(planet_id, start_time_utc):
         if "error" in data:
             print("Erreur Horizons :", data["error"])
             return
-        
+
         parties = data["result"].split("$$SOE")
         ephemerides = parties[1].split("$$EOE")[0]
-        
+
         lines = ephemerides.strip().split("\n")
-        
+
         longitude = float(lines[0].split()[2])
-        
+
         return longitude
 
     except requests.exceptions.Timeout:
