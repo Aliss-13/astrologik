@@ -41,8 +41,33 @@ def create_natal_chart_figure(natal_chart: NatalChart, chart_style: ChartStyle =
     theta_offset = get_theta_offset(ascendant)
 
     # Création de la figure ==========================================================
-    # Création d'une figure en projection polaire
+
     # - {"projection": "polar"} est un dictionnaire indiquant que nous souhaitons utiliser une projection polaire.
+
+    # plt.subplots retourne un tuple : fig = result[0] et ax = result[1]
+    # Pourquoi « subplots » au pluriel ? Parce qu'une même figure peut contenir plusieurs graphiques.
+    # Tu peux notamment indiquer le nombre de lignes et de colonnes souhaitées :
+    # fig, axes = plt.subplots(nrows=2, ncols=3) par défaut, (nrows=1, ncols=1)
+
+    # Retrouver les axes depuis la figure
+    # Une figure conserve les références aux objets Axes qu'elle contient dans son attribut axes.
+    # fig, ax = plt.subplots()
+    # print(fig.axes) => Cet attribut contient une liste des axes de la figure.
+
+    # Les principaux paramètres de plt.subplots()
+    # nrows	        Nombre de lignes de graphiques
+    # ncols	        Nombre de colonnes de graphiques
+    # figsize	    Dimensions de la figure
+    # dpi	        Résolution
+    # facecolor	    Couleur de fond de la figure
+    # subplot_kw	Configuration des objets Axes
+    # sharex	    Partage de l'axe des abscisses
+    # sharey	    Partage de l'axe des ordonnées
+    # layout	    Organisation des espaces et des marges
+    # Petite subtilité technique : certains paramètres,
+    # comme figsize, dpi et facecolor, sont reçus par plt.subplots()
+    # via **fig_kw, puis transmis à la fonction de création de la figure.
+
 
     fig, ax = plt.subplots(
         figsize=chart_style.figure_size,
