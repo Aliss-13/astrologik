@@ -108,7 +108,14 @@ def main():
 
         figure = create_natal_chart_figure(natal_chart) # pas besoin de récupérer chart_style avec le style par défaut
 
-        figure.savefig("carte_astrale.svg", bbox_inches="tight") # Enregistrement en SVG
+        # Chaîne initiale                 2026-10-25 00:30
+        # Remplacement de l'espace        2026-10-25_00:30
+        # Remplacement des deux-points    2026-10-25_00h30
+
+        formatted_utc_time = start_time_utc_item.replace(" ", "_").replace(":", "h")
+        svg_filename = f"carte_astrale_{formatted_utc_time}_UTC.svg"
+
+        figure.savefig(svg_filename, bbox_inches="tight") # Enregistrement en SVG
         plt.show() # Affichage
 
         # plt.savefig(...)	    Enregistre la figure active.
@@ -119,3 +126,24 @@ def main():
 if __name__ == "__main__":
     main()
     input("\nAppuyez sur Entrée pour quitter...")
+
+
+# Transformer la chaîne de caractères
+# Nous allons utiliser la méthode replace() des chaînes de caractères.
+# Petit rappel
+# texte = "Bonjour Lulu"
+# nouveau_texte = texte.replace(" ", "_")
+# print(nouveau_texte) -> Bonjour_Lulu
+
+# La signature est : str.replace(old, new, count=-1)
+# old	    Sous-chaîne à remplacer
+# new	    Sous-chaîne de remplacement
+# count	    Nombre maximal de remplacements (facultatif, tous par défaut)
+# Attention, les chaînes de caractères sont immuables : replace() retourne une nouvelle chaîne sans modifier celle d'origine.
+
+# Enchaînement des méthodes
+# Puisque replace() retourne une chaîne, nous pouvons immédiatement lui appliquer une seconde méthode replace().
+# texte = "Bonjour Lulu!"
+# nouveau_texte = texte.replace(" ", "_").replace("!", "?")
+# print(nouveau_texte) -> Bonjour_Lulu?
+# Cela s'appelle le method chaining (enchaînement de méthodes).

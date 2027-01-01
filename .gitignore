@@ -33,6 +33,6 @@ personal_notes/
 !/requirements-dev.txt
 
 # Generated astrological chart
-/carte_astrale.svg
+/carte_astrale*.svg
 /debug_north_pole.svg
 /debug_chart_collisions.svg
