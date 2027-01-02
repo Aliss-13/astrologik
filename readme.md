@@ -24,7 +24,7 @@ L'objectif est de développer progressivement une application capable de calcule
 > - Moteur de rendu graphique personnalisable avec résolution des collisions angulaires entre glyphes planétaires.
 > - 635 tests automatisés réussis, dont 307 consacrés au moteur graphique et 16 tests d'intégration répartis entre le moteur de calcul et le moteur de rendu.
 > - Version actuelle : v0.2.0 intégrant la représentation graphique du thème astral et l'export vectoriel SVG.
-> - [Télécharger les versions disponibles](https://github.com/Aliss-13/astrologik/releases).
+> - [ASTRO-LOGIK v0.2.0](https://github.com/Aliss-13/astrologik/releases/tag/v0.2.0)
 
 ## ✨ Fonctionnalités actuelles
 
@@ -537,7 +537,7 @@ La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que
 - [x] Vérifier l'installation et le fonctionnement dans un environnement virtuel vierge.
 - [x] Générer et valider un exécutable Windows intégrant le moteur graphique.
 - [x] Documenter la procédure de compilation et de validation de l'exécutable.
-- [ ] Publier la version v0.2.0.
+- [x] Publier la version v0.2.0.
 - [ ] Constituer une base de connaissances astrologiques avec SQLite.
 - [ ] Ajouter des interprétations astrologiques.
 - [ ] Développer une interface graphique (GUI).
