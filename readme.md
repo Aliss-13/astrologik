@@ -23,8 +23,8 @@ L'objectif est de développer progressivement une application capable de calcule
 > - Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
 > - Moteur de rendu graphique personnalisable avec résolution des collisions angulaires entre glyphes planétaires.
 > - 635 tests automatisés réussis, dont 307 consacrés au moteur graphique et 16 tests d'intégration répartis entre le moteur de calcul et le moteur de rendu.
-> - Dernière version publique : [v0.1.1](https://github.com/Aliss-13/astrologik/releases/tag/v0.1.1).
-> - Version de développement : préparation de la v0.2.0 intégrant la représentation graphique du thème astral.
+> - Version actuelle : v0.2.0 intégrant la représentation graphique du thème astral et l'export vectoriel SVG.
+> - [Télécharger les versions disponibles](https://github.com/Aliss-13/astrologik/releases).
 
 ## ✨ Fonctionnalités actuelles
 
@@ -186,6 +186,7 @@ Deux configurations symétriques aux hautes latitudes ont également été compa
 - **types.MappingProxyType** : protection des palettes de couleurs contre les modifications.
 - **matplotlib.colors** : validation des couleurs de la configuration graphique.
 - **xml.etree.ElementTree** : analyse de la structure XML des fichiers SVG générés.
+- **PyInstaller** : génération d'un exécutable Windows autonome et gestion des dépendances nécessaires à sa distribution.
 
 ## 📁 Architecture du projet
 
@@ -271,6 +272,7 @@ ASTROLOGIK/
 ├── requirements.txt                  # Dépendances d'exécution
 ├── requirements-dev.txt              # Dépendances de développement et de tests
 ├── user_input.py                     # Gestion des saisies utilisateur
+├── build.md                          # Guide de compilation
 └── pytest.ini                        # Configuration des imports et de la collecte
 ```
 
@@ -297,6 +299,8 @@ Lancer le programme :
 python main.py
 ```
 
+Pour générer un exécutable Windows à partir du code source, consulter le [guide de compilation](build.md).
+
 Saisir une date au format `AAAA-MM-JJ HH:MM`, sélectionner un lieu et choisir un système de domification disponible.
 
 Le fuseau horaire est déterminé automatiquement à partir des coordonnées géographiques du lieu sélectionné. Le programme prend également en charge les heures ambiguës ou inexistantes lors des changements d'heure.
@@ -307,6 +311,14 @@ Lorsque l'utilisateur choisit de calculer les deux occurrences d'une heure ambig
 Un nouveau calcul portant sur le même instant UTC peut remplacer un fichier précédemment généré.
 
 Une connexion Internet est nécessaire pour interroger JPL Horizons et Nominatim. Swiss Ephemeris n'est pas nécessaire pour utiliser le programme.
+
+### 💻 Exécutable Windows
+
+Un exécutable Windows autonome est proposé dans la section [Releases](https://github.com/Aliss-13/astrologik/releases) du dépôt.
+
+Son utilisation ne nécessite ni installation de Python ni installation manuelle des dépendances.
+
+Une connexion Internet et un répertoire de travail accessible en écriture sont nécessaires pour récupérer les données astronomiques et géographiques et enregistrer les cartes astrales au format SVG.
 
 ## 🧪 Tests automatisés
 
@@ -471,6 +483,25 @@ Ces vérifications complètent les tests automatisés en contrôlant la cohéren
 
 Aucune anomalie graphique bloquante n'a été identifiée sur les scénarios étudiés.
 
+### 📦 Validation de l'exécutable Windows
+
+L'exécutable de la v0.2.0 a été généré avec Python 3.14.4 et PyInstaller 6.22.3 dans un environnement virtuel dédié.
+
+Les vérifications manuelles réalisées le 2 janvier 2027 portent sur :
+
+- Le lancement de l'exécutable depuis PowerShell.
+- La récupération des données via les API réelles.
+- Le calcul et l'affichage du thème natal dans le terminal.
+- La génération du fichier SVG.
+- L'ouverture et l'affichage de la carte astrale.
+- Le fonctionnement de l'exécutable seul dans un répertoire indépendant du projet.
+
+Le backend SVG de Matplotlib est explicitement inclus lors de la compilation afin de prendre en charge son chargement dynamique.
+
+La procédure de compilation est documentée dans le [guide de compilation](build.md).
+
+Ces vérifications ont été réalisées sur la machine de développement sous Windows.
+
 ### Suite de validation externe
 
 Dans un environnement `.venv_validation` utilisant Python 3.11.9 et les dépendances de validation :
@@ -504,6 +535,8 @@ La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que
 - [x] Ajouter les tests d'intégration du moteur graphique.
 - [x] Valider manuellement les principaux scénarios de rendu.
 - [x] Vérifier l'installation et le fonctionnement dans un environnement virtuel vierge.
+- [x] Générer et valider un exécutable Windows intégrant le moteur graphique.
+- [x] Documenter la procédure de compilation et de validation de l'exécutable.
 - [ ] Publier la version v0.2.0.
 - [ ] Constituer une base de connaissances astrologiques avec SQLite.
 - [ ] Ajouter des interprétations astrologiques.
@@ -549,6 +582,10 @@ Ce projet me permet d'approfondir :
 - L'utilisation de répertoires temporaires dans les tests automatisés.
 - L'analyse de documents XML et la compréhension des espaces de noms.
 - La validation structurelle des fichiers SVG générés.
+- La distribution d'une application Python sous forme d'exécutable autonome avec PyInstaller.
+- La compréhension des imports dynamiques et la gestion des dépendances non détectées automatiquement lors de la compilation.
+- La validation fonctionnelle d'un exécutable indépendamment de l'environnement de développement.
+- La documentation d'une procédure de compilation et de distribution logicielle.
 
 ---
 
