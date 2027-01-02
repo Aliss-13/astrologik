@@ -6,7 +6,7 @@
 ![CLI](https://img.shields.io/badge/Interface-CLI-purple)
 ![Status](https://img.shields.io/badge/Status-In%20development-yellow)
 ![Matplotlib](https://img.shields.io/badge/Graphics-Matplotlib-11557C)
-![Tests](https://img.shields.io/badge/Tests-546%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-635%20passed-brightgreen)
 
 <p align="center"><strong>Des calculs astronomiques irréprochables au service d'interprétations parfaitement invérifiables.</strong></p>
 <p align="center">
@@ -22,7 +22,7 @@ L'objectif est de développer progressivement une application capable de calcule
 > - Quatre systèmes de domification implémentés : maisons égales, Porphyre, Placidus et signes entiers.
 > - Calcul des cuspides de Placidus validé numériquement par comparaison avec Swiss Ephemeris sur les configurations étudiées.
 > - Moteur de rendu graphique personnalisable avec résolution des collisions angulaires entre glyphes planétaires.
-> - 546 tests automatisés réussis, dont 218 consacrés à la configuration graphique et six scénarios d'intégration du moteur de calcul.
+> - 635 tests automatisés réussis, dont 307 consacrés au moteur graphique et 16 tests d'intégration répartis entre le moteur de calcul et le moteur de rendu.
 > - Dernière version publique : [v0.1.1](https://github.com/Aliss-13/astrologik/releases/tag/v0.1.1).
 > - Version de développement : préparation de la v0.2.0 intégrant la représentation graphique du thème astral.
 
@@ -102,7 +102,8 @@ Lorsque le système Placidus n'est pas défini à la latitude sélectionnée, le
 - Représentation des douze signes du zodiaque, des graduations angulaires et des maisons astrologiques.
 - Affichage des quatre angles principaux, des glyphes planétaires et des aspects.
 - Conservation d'une représentation graphique partielle lorsque l'ascendant ou les maisons ne peuvent pas être déterminés.
-- Export de la carte astrale au format vectoriel SVG.
+- Export de la carte astrale au format vectoriel SVG avec un nom de fichier horodaté en UTC.
+- Génération de deux fichiers SVG distincts lorsque les deux occurrences d'une heure ambiguë sont calculées.
 - Séparation de la création de la figure, de son export et de son affichage.
 
 #### Résolution des collisions angulaires
@@ -184,11 +185,13 @@ Deux configurations symétriques aux hautes latitudes ont également été compa
 - **NumPy** : génération de séquences numériques pour les tracés graphiques.
 - **types.MappingProxyType** : protection des palettes de couleurs contre les modifications.
 - **matplotlib.colors** : validation des couleurs de la configuration graphique.
+- **xml.etree.ElementTree** : analyse de la structure XML des fichiers SVG générés.
 
 ## 📁 Architecture du projet
 
 ```text
 ASTROLOGIK/
+│
 ├── api/
 │   ├── astronomy.py                  # API NASA JPL Horizons : positions astronomiques
 │   └── geography.py                  # API Nominatim : géocodage
@@ -198,7 +201,7 @@ ASTROLOGIK/
 │   ├── geometry.py                   # Géométrie du cercle zodiacal
 │   ├── aspects.py                    # Identification des aspects planétaires
 │   ├── houses.py                     # Domification et attribution des maisons
-│   └── natal_chart.py                # Calcul et assemblage du thème natal
+│   └── calculate_natal_chart.py      # Calcul et assemblage du thème natal
 │
 ├── astronomy/
 │   ├── coordinates.py                # Angles, coordonnées équatoriales, semi-arcs
@@ -220,30 +223,47 @@ ASTROLOGIK/
 │   └── create_natal_chart_figure.py  # Assemblage de la carte astrale
 │
 ├── tests/                            # Tests automatisés
+│   │
 │   ├── astrology/
 │   │   ├── aspects/
 │   │   ├── geometry/
 │   │   ├── houses/
 │   │   └── zodiac/
+│   │
 │   ├── astronomy/
 │   │   ├── coordinates/
 │   │   └── time_calculations/
+│   │
 │   ├── dates_and_time/
+│   │
 │   ├── display/
+│   │
 │   ├── fixtures/
 │   │   └── placidus_reference.json
+│   │
 │   ├── graphics/
+│   │   ├── drawing/
+│   │   ├── test_chart_style.py
+│   │   └── test_graphics_geometry.py
+│   │
 │   ├── integration/
+│   │   ├── test_calculate_natal_chart.py
+│   │   └── test_create_natal_chart_figure.py
+│   │
 │   ├── numerical/
-│   └── user_input/
+│   │
+│   ├── user_input/
+│   │
+│   └── conftest.py                   # Configuration générale des tests
 │
 ├── validation/                       # Procédure de validation externe
 │   ├── swiss_ephemeris_validation.py
 │   ├── test_swiss_ephemeris_validation.py
 │   ├── generate_placidus_references.py
-│   └── README.md
+│   └── readme.md
 │
 ├── pictures/                         # Illustrations et captures d'écran
+│
 ├── dates_and_time.py                 # Fuseaux horaires et conversions UTC
 ├── display.py                        # Affichage et couleurs du terminal
 ├── main.py                           # Orchestration, export et affichage du thème natal
@@ -281,7 +301,10 @@ Saisir une date au format `AAAA-MM-JJ HH:MM`, sélectionner un lieu et choisir u
 
 Le fuseau horaire est déterminé automatiquement à partir des coordonnées géographiques du lieu sélectionné. Le programme prend également en charge les heures ambiguës ou inexistantes lors des changements d'heure.
 
-Une fois le thème natal calculé, le programme affiche les résultats dans le terminal et ouvre une fenêtre contenant la carte astrale. La figure est également exportée au format vectoriel SVG dans le répertoire de travail courant (`carte_astrale.svg`).
+Une fois le thème natal calculé, le programme affiche les résultats dans le terminal et ouvre une fenêtre contenant la carte astrale.
+La figure est également exportée au format vectoriel SVG dans le répertoire de travail courant. Le nom du fichier contient la date et l'heure UTC du thème calculé. Exemple : `carte_astrale_1987-11-13_06h15_UTC.svg`.
+Lorsque l'utilisateur choisit de calculer les deux occurrences d'une heure ambiguë, deux fichiers SVG distincts sont générés.
+Un nouveau calcul portant sur le même instant UTC peut remplacer un fichier précédemment généré.
 
 Une connexion Internet est nécessaire pour interroger JPL Horizons et Nominatim. Swiss Ephemeris n'est pas nécessaire pour utiliser le programme.
 
@@ -303,17 +326,22 @@ Exécuter la suite de tests :
 python -m pytest -v
 ```
 
-**546 tests réussis sur 546 (23 décembre 2026, Python 3.14.4).**
+**635 tests réussis sur 635 (2 janvier 2027, Python 3.14.4, pytest 9.2.0).**
 
 | Périmètre | Tests réussis |
-|---|---|
+|---|---:|
 | Moteur de calcul et fonctionnalités existantes | 279 |
 | Solveur de collisions angulaires | 49 |
 | Configuration graphique (ChartStyle) | 218 |
-| Total de la suite ordinaire |	546 |
-| Suite de validation externe (distincte) |	27 |
+| Géométrie graphique | 18 |
+| Fonctions de dessin | 61 |
+| Intégration du moteur graphique | 10 |
+| **Total de la suite ordinaire** | **635** |
+| Suite de validation externe (distincte) | 27 |
 
-Pour la version v0.1.1, l'installation des dépendances et l'exécution de la suite ordinaire ont également été vérifiées dans un environnement virtuel vierge, ainsi que le fonctionnement de l'application avec les API réelles.
+Pour les versions v0.1.1 et v0.2.0, l'installation des dépendances et l'exécution de la suite ordinaire ont été vérifiées dans un environnement virtuel vierge, ainsi que le fonctionnement de l'application avec les API réelles.
+
+Pour la v0.2.0, la vérification des dépendances avec `pip check` n'a révélé aucun conflit.
 
 Les tests couvrent notamment :
 
@@ -371,7 +399,24 @@ Les tests couvrent notamment :
 - Calcul des rayons intermédiaires et des longueurs des graduations.
 - Construction du dictionnaire de configuration des arrière-plans des glyphes.
 
-Le rendu graphique a également fait l'objet de vérifications manuelles, notamment pour les quatre systèmes de domification, les latitudes polaires et les configurations présentant des collisions planétaires.
+#### 📐 Géométrie et dessin graphiques
+
+79 tests automatisés vérifient les calculs géométriques et les fonctions de dessin :
+
+- Calcul de l'orientation de la carte et des angles principaux.
+- Génération des coordonnées angulaires des cercles.
+- Configuration des axes polaires.
+- Tracé des quatre angles principaux et des cercles concentriques.
+- Représentation des signes zodiacaux et des graduations.
+- Tracé des cuspides et numérotation des maisons.
+- Représentation des aspects et des positions planétaires.
+- Application des paramètres graphiques personnalisés.
+- Gestion des éléments absents et des collisions planétaires.
+- Continuité des raccordements lors du franchissement de 0°.
+
+Les tests vérifient les propriétés et les coordonnées des objets Matplotlib, sans recourir à des comparaisons d'images pixel par pixel.
+
+Le backend non interactif `Agg` est configuré pour l'ensemble de la suite de tests.
 
 #### 🔗 Tests d’intégration
 
@@ -387,6 +432,44 @@ Six scénarios vérifient la chaîne de calcul du thème natal avec des position
 | Tromsø | Signes entiers | Thème complet |
 
 Les tests vérifient les angles, les aspects attendus, les cuspides, les attributions planétaires et la gestion des erreurs, sans appel réel à NASA Horizons.
+
+Dix tests d'intégration supplémentaires vérifient l'assemblage du thème astral graphique à partir de données simulées :
+
+| Scénario | Vérification |
+|---|---|
+| Création de la figure | Type de l'objet retourné |
+| Projection polaire | Présence d'un axe polaire unique |
+| Orientation | Décalage angulaire du thème |
+| Thème complet | Présence des éléments graphiques attendus |
+| Absence de maisons | Conservation d'une représentation partielle |
+| Absence d'ascendant | Orientation par défaut et représentation partielle |
+| Collisions planétaires | Présence et positions d'affichage des glyphes |
+| Dimensions personnalisées | Respect de la taille de la figure |
+| Style personnalisé | Application des paramètres graphiques testés |
+| Export SVG | Existence, taille non nulle et structure XML du fichier |
+
+Ces tests utilisent des fixtures, des données synthétiques et des répertoires temporaires fournis par pytest. Les figures sont systématiquement fermées après leur utilisation dans les tests.
+
+La vérification XML de l'export SVG porte sur la bonne formation du document et sur sa balise racine, sans constituer une validation exhaustive du standard SVG.
+
+### 👁️ Validation manuelle du rendu graphique
+
+Huit scénarios ont été vérifiés les 1er et 2 janvier 2027 :
+
+| Scénario | Résultat |
+|---|---|
+| Paris — Placidus | Conforme |
+| Paris — Maisons égales | Conforme |
+| Paris — Porphyre | Conforme |
+| Paris — Signes entiers | Conforme |
+| Tromsø — Placidus | Rendu partiel conforme |
+| Pôle Nord — Latitude 90° | Rendu partiel conforme |
+| Collision de dix planètes à une longitude identique | Glyphes distincts et lisibles |
+| Heure ambiguë — Double calcul | Deux cartes et deux fichiers SVG distincts |
+
+Ces vérifications complètent les tests automatisés en contrôlant la cohérence visuelle et la lisibilité des cartes générées.
+
+Aucune anomalie graphique bloquante n'a été identifiée sur les scénarios étudiés.
 
 ### Suite de validation externe
 
@@ -406,7 +489,7 @@ pythonpath = .
 testpaths = tests
 ```
 
-La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que `validation/` peut être sélectionné explicitement. Les 26 tests sur références JSON sont déjà inclus dans les 546 tests ordinaires.
+La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que `validation/` peut être sélectionné explicitement. Les 26 tests sur références JSON sont déjà inclus dans les 635 tests ordinaires.
 
 ## 🔮 Évolutions envisagées
 
@@ -417,8 +500,10 @@ La collecte par défaut depuis la racine se limite ainsi à `tests/`, tandis que
 - [x] Développer un solveur de collisions angulaires.
 - [x] Centraliser et personnaliser la configuration graphique.
 - [x] Tester automatiquement la configuration graphique.
-- [ ] Tester les fonctions de géométrie et de dessin.
-- [ ] Ajouter les tests d'intégration du moteur graphique.
+- [x] Tester les fonctions de géométrie et de dessin.
+- [x] Ajouter les tests d'intégration du moteur graphique.
+- [x] Valider manuellement les principaux scénarios de rendu.
+- [x] Vérifier l'installation et le fonctionnement dans un environnement virtuel vierge.
 - [ ] Publier la version v0.2.0.
 - [ ] Constituer une base de connaissances astrologiques avec SQLite.
 - [ ] Ajouter des interprétations astrologiques.
@@ -458,6 +543,12 @@ Ce projet me permet d'approfondir :
 - La validation des contraintes métier dès l'instanciation d'un objet.
 - Les paramétrisations multiples et croisées avec pytest.
 - La séparation des responsabilités entre configuration, géométrie, dessin et assemblage d'une figure.
+- La manipulation des tableaux multidimensionnels NumPy et de leurs propriétés.
+- L'inspection et la vérification des objets graphiques Matplotlib.
+- La gestion du cycle de vie des ressources avec les fixtures `yield` et les blocs `try/finally`.
+- L'utilisation de répertoires temporaires dans les tests automatisés.
+- L'analyse de documents XML et la compréhension des espaces de noms.
+- La validation structurelle des fichiers SVG générés.
 
 ---
 
